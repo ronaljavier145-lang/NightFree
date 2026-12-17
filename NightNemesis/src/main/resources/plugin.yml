@@ -1,0 +1,17 @@
+name: NightNemesis
+version: '${project.version}'
+main: net.nightfox.nightnemesis.NightNemesisPlugin
+api-version: '1.21'
+authors: [NightFox]
+description: Rivalidades y venganzas entre jugadores.
+
+commands:
+  nemesis:
+    description: Ver tus rivales
+    usage: /nemesis [top | reset <jugador> | reload]
+
+permissions:
+  nightnemesis.use:
+    default: true
+  nightnemesis.admin:
+    default: op

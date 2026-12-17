@@ -1,0 +1,45 @@
+# NightNemesis - rivalidades y venganzas.
+# Colores: & o &#RRGGBB
+
+# Bajas seguidas sobre la misma persona para convertirte en su némesis.
+kills-to-nemesis: 3
+
+# Anti-trampa: segundos mínimos entre dos bajas contadas sobre la misma persona.
+seconds-between-kills: 10
+
+# Anti-trampa: no contar bajas entre cuentas con la misma IP.
+# Ponlo en true en tu servidor real (false para poder probar con dos cuentas en una PC).
+ignore-same-ip: false
+
+# Efectos al cumplir una venganza. Formato: EFECTO:segundos:nivel
+revenge-effects:
+  - "speed:10:1"
+  - "strength:6:1"
+
+# Comandos de consola. {player} = quien gana, {victim} = quien pierde.
+revenge-commands: []
+nemesis-commands: []
+
+disabled-worlds: []
+
+messages:
+  prefix: "&#FF4D6D&l⚔ Némesis &8» &r"
+  nemesis: "&#FF4D6D&l{player} &#E5E7EBes ahora la &#FF4D6D&lNÉMESIS &#E5E7EBde &#FFFFFF{victim}&#E5E7EB."
+  dominating: "&#FF4D6D{player} &#E5E7EBsigue dominando a &#FFFFFF{victim} &8(&#FFD166x{count}&8)"
+  revenge: "&#7CFC9A&l¡VENGANZA! &#FFFFFF{player} &#E5E7EBacabó con su némesis &#FF4D6D{victim}&#E5E7EB."
+  title-nemesis: "&#FF4D6D&lNÉMESIS"
+  subtitle-nemesis-victim: "&#E5E7EB{player} te tiene dominado. ¡Véngate!"
+  title-revenge: "&#7CFC9A&lVENGANZA"
+  subtitle-revenge: "&#E5E7EBHas derrotado a {victim}"
+  header: "&#FFD166Tus rivalidades:"
+  line-hunter: " &#FF4D6D▲ Te domina &#FFFFFF{player} &8(&#FFD166{count} seguidas&8)"
+  line-prey: " &#7CFC9A▼ Dominas a &#FFFFFF{player} &8(&#FFD166{count} seguidas&8)"
+  empty: "&#B0B0B0No tienes ninguna rivalidad todavía."
+  top-header: "&#FFD166Venganzas cumplidas:"
+  top-line: " &#FFD166{rank}. &#FFFFFF{player} &8- &#7CFC9A{count}"
+  top-empty: "&#B0B0B0Nadie se ha vengado todavía."
+  reset: "&#7CFC9A✔ Rivalidades de {player} borradas."
+  unknown: "&#FF5A5F✖ No conozco a ese jugador."
+  no-permission: "&#FF5A5F✖ No tienes permiso."
+  player-only: "&#FF5A5FSolo jugadores."
+  reloaded: "&#7CFC9A✔ Configuración recargada."
