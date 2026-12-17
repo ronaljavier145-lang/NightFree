@@ -1,0 +1,39 @@
+# NightTrack - contador de bajas en el arma.
+# Colores: & o &#RRGGBB
+
+# Contar también bajas de mobs (en una línea aparte).
+count-mobs: true
+
+# Anti-trampa: segundos mínimos entre dos bajas de la misma víctima (jugadores).
+seconds-between-kills: 10
+
+# Rangos según las bajas de JUGADORES. Formato: bajas mínimas: "nombre"
+ranks:
+  0: "&#B0B0B0Novata"
+  5: "&#7CFC9ABronce"
+  15: "&#4CC9F0Plata"
+  35: "&#FFD166Oro"
+  75: "&#B983FFAmatista"
+  150: "&#FF6B6B&lLEYENDA"
+
+lore:
+  - "&8&m                    "
+  - "&7Rango: {rank}"
+  - "&7Jugadores: &#FF6B6B{players}"
+  - "&7Mobs: &#7CFC9A{mobs}"
+  - "&7Última víctima: &f{last}"
+  - "{progress}"
+  - "&8&m                    "
+
+messages:
+  prefix: "&#4CC9F0&l✦ Track &8» &r"
+  enabled: "&#7CFC9A✔ Contador puesto en tu arma."
+  already: "&#FFD166Esa arma ya tiene contador."
+  disabled: "&#B0B0B0Contador quitado."
+  none: "&#B0B0B0Esa arma no tiene contador."
+  not-weapon: "&#FF5A5F✖ Sujeta una espada, hacha, arco, ballesta, tridente, maza o lanza."
+  rank-up: "&#FFFFFFTu arma subió a {rank}&#FFFFFF. &7({players} bajas)"
+  rank-broadcast: "&#FFFFFFEl arma de &#4CC9F0{player} &#FFFFFFalcanzó el rango {rank}"
+  no-permission: "&#FF5A5F✖ No tienes permiso."
+  player-only: "&#FF5A5FSolo jugadores."
+  reloaded: "&#7CFC9A✔ Configuración recargada."

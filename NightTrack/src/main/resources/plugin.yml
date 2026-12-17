@@ -1,0 +1,17 @@
+name: NightTrack
+version: '${project.version}'
+main: net.nightfox.nighttrack.NightTrackPlugin
+api-version: '1.21'
+authors: [NightFox]
+description: Tu arma cuenta sus bajas y sube de rango.
+
+commands:
+  track:
+    description: Poner o quitar el contador de tu arma
+    usage: /track [on | off | reload]
+
+permissions:
+  nighttrack.use:
+    default: true
+  nighttrack.admin:
+    default: op
