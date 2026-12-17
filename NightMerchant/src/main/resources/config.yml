@@ -1,0 +1,65 @@
+# NightMerchant - un mercader que viene y se va.
+# Colores: & o &#RRGGBB
+
+# Cada cuántos minutos aparece solo (0 = solo con /mercader start).
+every-minutes: 45
+# Minutos que se queda.
+stays-minutes: 5
+# Cuántas ofertas al azar trae en cada visita (máximo recomendado 8).
+offers-per-visit: 5
+
+name: "&#B983FF&lMercader Nocturno &7({time})"
+
+# price / price2 = MATERIAL:cantidad   ·   item = MATERIAL:cantidad
+# uses = cuántas veces se puede comprar ENTRE TODOS en una visita
+offers:
+  apple:
+    price: "EMERALD:8"
+    item: "GOLDEN_APPLE:4"
+    uses: 6
+  pearls:
+    price: "GOLD_INGOT:12"
+    item: "ENDER_PEARL:8"
+    uses: 5
+  sword:
+    price: "DIAMOND:12"
+    price2: "EMERALD:16"
+    item: "DIAMOND_SWORD:1"
+    name: "&#B983FF&lColmillo Nocturno"
+    enchants: ["sharpness:5", "looting:3", "unbreaking:3"]
+    uses: 1
+  totem:
+    price: "DIAMOND:16"
+    item: "TOTEM_OF_UNDYING:1"
+    uses: 2
+  xp:
+    price: "IRON_INGOT:24"
+    item: "EXPERIENCE_BOTTLE:32"
+    uses: 8
+  elytra:
+    price: "NETHERITE_INGOT:2"
+    price2: "DIAMOND:32"
+    item: "ELYTRA:1"
+    uses: 1
+  mending:
+    price: "EMERALD:48"
+    item: "ENCHANTED_BOOK:1"
+    enchants: ["mending:1"]
+    uses: 2
+  obsidian:
+    price: "COAL:32"
+    item: "OBSIDIAN:16"
+    uses: 10
+
+messages:
+  prefix: "&#B983FF&l✧ Mercader &8» &r"
+  arrived: "&#E5E7EB¡El &#B983FFMercader Nocturno &#E5E7EBestá en &#FFFFFF{x} {y} {z}&#E5E7EB! Se va en {minutes} minutos."
+  leaving: "&#FFD166El mercader se va en 1 minuto."
+  left: "&#B0B0B0El mercader se ha marchado."
+  where: "&#E5E7EBEl mercader está en &#FFFFFF{x} {y} {z} &7({time})"
+  none: "&#B0B0B0El mercader no está ahora."
+  running: "&#FF5A5F✖ El mercader ya está aquí."
+  spot-set: "&#7CFC9A✔ El mercader aparecerá aquí."
+  player-only: "&#FF5A5FSolo jugadores."
+  no-permission: "&#FF5A5F✖ No tienes permiso."
+  reloaded: "&#7CFC9A✔ Configuración recargada."

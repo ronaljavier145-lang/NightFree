@@ -1,0 +1,15 @@
+name: NightMerchant
+version: '${project.version}'
+main: net.nightfox.nightmerchant.NightMerchantPlugin
+api-version: '1.21'
+authors: [NightFox]
+description: Un mercader que aparece un rato con ofertas limitadas.
+
+commands:
+  mercader:
+    description: El mercader nocturno
+    usage: /mercader [where | start | aqui | stop | setspot | reload]
+
+permissions:
+  nightmerchant.admin:
+    default: op
