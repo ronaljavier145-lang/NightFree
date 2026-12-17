@@ -1,0 +1,25 @@
+# NightRecap - resumen de muerte.
+# Colores: & o &#RRGGBB
+
+# Solo cuenta el daño recibido en los últimos N segundos antes de morir.
+window-seconds: 15
+
+# Avisar al que ayudó si hizo al menos este porcentaje del daño (0 = desactivado).
+assist-percent: 25
+
+# Mundos donde no se hace nada.
+disabled-worlds: []
+
+menu-title: "&#8A5CF6&lResumen de muerte"
+
+messages:
+  prefix: "&#8A5CF6&l☠ Recap &8» &r"
+  summary-killer: "&#E5E7EBTe mató &#FF6B6B&l{killer} &#E5E7EBcon &#FFD166{weapon}&#E5E7EB. Le quedaban &#FF6B6B{health} ❤"
+  summary-other: "&#E5E7EBMoriste por &#FFD166{killer}&#E5E7EB."
+  summary-line: " &8▪ &#FFFFFF{source} &8- &#FF6B6B{damage} ❤ &8(&#FFD166{percent}%&8, &7{hits} golpes&8)"
+  summary-button: "&#7CFC9A&n[Clic para ver el detalle]"
+  assist: "&#7CFC9A✔ Asistencia: &#FFFFFFhiciste el &#FFD166{percent}% &#FFFFFFdel daño a &#FF6B6B{victim}"
+  none: "&#B0B0B0Todavía no hay ningún resumen."
+  no-permission: "&#FF5A5F✖ No tienes permiso."
+  player-only: "&#FF5A5FSolo jugadores."
+  reloaded: "&#7CFC9A✔ Configuración recargada."

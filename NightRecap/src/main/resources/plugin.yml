@@ -1,0 +1,20 @@
+name: NightRecap
+version: '${project.version}'
+main: net.nightfox.nightrecap.NightRecapPlugin
+api-version: '1.21'
+authors: [NightFox]
+description: Resumen de tu muerte - quien te hizo dano, con que y cuanto.
+
+commands:
+  recap:
+    description: Ver el resumen de tu ultima muerte
+    usage: /recap [jugador | reload]
+    aliases: [muerte]
+
+permissions:
+  nightrecap.use:
+    default: true
+  nightrecap.others:
+    default: op
+  nightrecap.admin:
+    default: op
