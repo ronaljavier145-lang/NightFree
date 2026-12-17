@@ -1,0 +1,18 @@
+name: NightMeteor
+version: '${project.version}'
+main: net.nightfox.nightmeteor.NightMeteorPlugin
+api-version: '1.21'
+authors: [NightFox]
+description: Cae un meteorito y entre todos rompen su nucleo. No toca ningun bloque.
+
+commands:
+  meteor:
+    description: Evento del meteorito
+    usage: /meteor [start | aqui | stop | where | reload]
+    aliases: [meteorito]
+
+permissions:
+  nightmeteor.use:
+    default: true
+  nightmeteor.admin:
+    default: op
