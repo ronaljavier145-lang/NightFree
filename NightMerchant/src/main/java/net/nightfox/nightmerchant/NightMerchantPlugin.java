@@ -3,22 +3,30 @@ package net.nightfox.nightmerchant;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.AbstractVillager;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.entity.WanderingTrader;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
@@ -28,29 +36,36 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 public final class NightMerchantPlugin extends JavaPlugin implements Listener {
 
     private Text text;
-    private WanderingTrader trader;
+    private Fx fx;
+    private Schedule schedule;
+    private OfferEditor editor;
+    private AbstractVillager trader;
     private Location spot;
     private boolean arriving;
+    private boolean spawning;
     private int secondsLeft;
-    private int sinceLast;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         text = new Text(this);
+        fx = new Fx(this);
+        schedule = new Schedule(this);
+        editor = new OfferEditor(this, this::defaultRecipes);
         getServer().getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTaskTimer(this, this::tick, 20L, 20L);
+        getServer().getPluginManager().registerEvents(editor, this);
+        Bukkit.getScheduler().runTaskTimer(this, this::second, 20L, 20L);
     }
 
     @Override
     public void onDisable() {
+        editor.closeAll();
         leave();
     }
 
@@ -66,7 +81,7 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
         return Bukkit.getWorlds().get(0).getSpawnLocation().toCenterLocation().add(0, -0.5, 0);
     }
 
-    private void tick() {
+    private void second() {
         if (trader != null) {
             secondsLeft--;
             if (secondsLeft <= 0 || !trader.isValid()) {
@@ -74,15 +89,14 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
                 text.broadcast("left");
                 return;
             }
-            if (secondsLeft == 60) {
-                text.broadcast("leaving");
+            if (secondsLeft == getConfig().getInt("leaving-warning-seconds")) {
+                text.broadcast("leaving", "seconds", secondsLeft);
             }
             updateName();
-            trader.getWorld().spawnParticle(Particle.WITCH, trader.getLocation().add(0, 1, 0), 4, 0.4, 0.7, 0.4, 0);
+            fx.spawn(trader.getLocation().add(0, 1, 0), "particles.idle", 4, 0.4, 0);
             return;
         }
-        int every = getConfig().getInt("every-minutes", 45) * 60;
-        if (every > 0 && !arriving && ++sinceLast >= every && !Bukkit.getOnlinePlayers().isEmpty()) {
+        if (!arriving && schedule.due() && Bukkit.getOnlinePlayers().size() >= getConfig().getInt("min-players")) {
             arrive(savedSpot());
         }
     }
@@ -96,14 +110,13 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
     }
 
     private void arrive(Location target) {
-        List<MerchantRecipe> recipes = recipes();
+        List<MerchantRecipe> recipes = editor.pick(Math.max(1, getConfig().getInt("offers-per-visit")));
+        schedule.reset();
         if (recipes.isEmpty()) {
-            getLogger().warning("No hay ofertas válidas en config.yml.");
-            sinceLast = 0;
+            getLogger().warning("No hay ofertas. Añade alguna con /mercader ofertas.");
             return;
         }
         arriving = true;
-        sinceLast = 0;
         World world = target.getWorld();
         int cx = target.getBlockX() >> 4;
         int cz = target.getBlockZ() >> 4;
@@ -114,35 +127,51 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
             arriving = false;
             world.addPluginChunkTicket(cx, cz, this);
             spot = target;
-            int minutes = Math.max(1, getConfig().getInt("stays-minutes", 5));
+            int minutes = Math.max(1, getConfig().getInt("stays-minutes"));
             secondsLeft = minutes * 60;
-            trader = world.spawn(target, WanderingTrader.class, t -> {
-                t.setAI(false);
-                t.setInvulnerable(true);
-                t.setSilent(true);
-                t.setPersistent(false);
-                t.setRemoveWhenFarAway(false);
-                t.setCollidable(false);
-                t.setGlowing(true);
-                t.setDespawnDelay(0);
-                t.setRecipes(recipes);
-                t.setCustomNameVisible(true);
-            });
+            boolean villager = getConfig().getString("entity", "").equalsIgnoreCase("VILLAGER");
+            spawning = true;
+            AbstractVillager spawned = villager
+                    ? world.spawn(target, Villager.class, v -> prepare(v, recipes))
+                    : world.spawn(target, WanderingTrader.class, v -> prepare(v, recipes));
+            spawning = false;
+            if (!spawned.isValid()) {
+                getLogger().warning("Otro plugin impidió que apareciera el mercader en " + target.toVector());
+                leave();
+                return;
+            }
+            trader = spawned;
             updateName();
-            world.playSound(target, Sound.ENTITY_EVOKER_PREPARE_SUMMON, 2f, 1.2f);
-            world.spawnParticle(Particle.PORTAL, target.clone().add(0, 1, 0), 120, 0.5, 1, 0.5, 0.4);
+            fx.play(target, "sounds.arrive");
+            fx.spawn(target.clone().add(0, 1, 0), "particles.arrive", 120, 0.5, 0.4);
             text.broadcast("arrived", "x", target.getBlockX(), "y", target.getBlockY(), "z", target.getBlockZ(),
                     "minutes", minutes);
         });
     }
 
-    private void leave() {
-        arriving = false;
+    private void prepare(AbstractVillager v, List<MerchantRecipe> recipes) {
+        v.setAI(false);
+        v.setInvulnerable(true);
+        v.setSilent(getConfig().getBoolean("silent"));
+        v.setPersistent(false);
+        v.setRemoveWhenFarAway(false);
+        v.setCollidable(false);
+        v.setGlowing(getConfig().getBoolean("glow"));
+        if (v instanceof WanderingTrader w) {
+            w.setDespawnDelay(0);
+        }
+        v.setRecipes(recipes);
+        v.setCustomNameVisible(true);
+    }
+
+    private void leave() {        arriving = false;
         if (trader != null) {
-            if (trader.getTrader() != null) {
-                trader.getTrader().closeInventory();
+            HumanEntity customer = trader.getTrader();
+            if (customer != null) {
+                customer.closeInventory();
             }
-            trader.getWorld().spawnParticle(Particle.PORTAL, trader.getLocation().add(0, 1, 0), 80, 0.5, 1, 0.5, 0.4);
+            fx.spawn(trader.getLocation().add(0, 1, 0), "particles.leave", 80, 0.5, 0.4);
+            fx.play(trader.getLocation(), "sounds.leave");
             trader.remove();
             trader = null;
         }
@@ -150,22 +179,18 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
             spot.getWorld().removePluginChunkTicket(spot.getBlockX() >> 4, spot.getBlockZ() >> 4, this);
             spot = null;
         }
-        sinceLast = 0;
+        schedule.reset();
     }
 
-    private List<MerchantRecipe> recipes() {
+    // ---------- Ofertas iniciales (solo la primera vez) ----------
+
+    private List<MerchantRecipe> defaultRecipes() {
         List<MerchantRecipe> out = new ArrayList<>();
         ConfigurationSection offers = getConfig().getConfigurationSection("offers");
         if (offers == null) {
             return out;
         }
-        List<String> keys = new ArrayList<>(offers.getKeys(false));
-        Collections.shuffle(keys);
-        int wanted = Math.max(1, getConfig().getInt("offers-per-visit", 5));
-        for (String key : keys) {
-            if (out.size() >= wanted) {
-                break;
-            }
+        for (String key : offers.getKeys(false)) {
             ConfigurationSection o = offers.getConfigurationSection(key);
             if (o == null) {
                 continue;
@@ -234,22 +259,54 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
         stack.setItemMeta(meta);
     }
 
+    // ---------- Eventos ----------
+
+    /** Las zonas protegidas (WorldGuard) bloquean criaturas: se permite solo la nuestra. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSpawn(CreatureSpawnEvent event) {
+        EntityType type = event.getEntityType();
+        if (spawning && (type == EntityType.WANDERING_TRADER || type == EntityType.VILLAGER)) {
+            event.setCancelled(false);
+        }
+    }
+
+    private boolean isTrader(Entity entity) {
+        return trader != null && entity.equals(trader);
+    }
+
+    /** Se abre la tienda aquí para que funcione también dentro de zonas protegidas. */
+    @SuppressWarnings("deprecation")
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onInteract(PlayerInteractEntityEvent event) {
+        if (!isTrader(event.getRightClicked())) {
+            return;
+        }
+        event.setCancelled(true);
+        if (event.getHand() == EquipmentSlot.HAND && event.getPlayer().getGameMode() != GameMode.SPECTATOR) {
+            event.getPlayer().openMerchant(trader, true);
+            fx.play(event.getPlayer(), "sounds.open");
+        }
+    }
+
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        if (trader != null && event.getEntity().equals(trader)) {
+        if (isTrader(event.getEntity())) {
             event.setCancelled(true);
         }
     }
+
+    // ---------- Comandos ----------
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "where" : args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("where")) {
-            if (trader == null) {
-                text.send(sender, "none");
-            } else {
+            if (trader != null) {
                 text.send(sender, "where", "x", spot.getBlockX(), "y", spot.getBlockY(), "z", spot.getBlockZ(),
                         "time", clock());
+            } else {
+                String next = schedule.next();
+                text.send(sender, next == null ? "none" : "next", "time", next);
             }
             return true;
         }
@@ -265,6 +322,13 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
                     arrive(savedSpot());
                 } else if (sender instanceof Player p) {
                     arrive(p.getLocation());
+                } else {
+                    text.send(sender, "player-only");
+                }
+            }
+            case "ofertas" -> {
+                if (sender instanceof Player p) {
+                    editor.openList(p);
                 } else {
                     text.send(sender, "player-only");
                 }
@@ -304,7 +368,7 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
             return List.of();
         }
         List<String> options = sender.hasPermission("nightmerchant.admin")
-                ? List.of("where", "start", "aqui", "stop", "setspot", "reload") : List.of("where");
+                ? List.of("where", "start", "aqui", "stop", "setspot", "ofertas", "reload") : List.of("where");
         return options.stream().filter(o -> o.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
     }
 }
