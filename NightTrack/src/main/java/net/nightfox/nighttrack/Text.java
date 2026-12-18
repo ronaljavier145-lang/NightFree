@@ -44,7 +44,9 @@ final class Text {
     }
 
     String raw(String key, Object... pairs) {
-        return fill(plugin.getConfig().getString("messages." + key, ""), pairs);
+        // Sin valor por defecto: así los mensajes nuevos salen aunque el config.yml sea antiguo.
+        String value = plugin.getConfig().getString("messages." + key);
+        return value == null ? "" : fill(value, pairs);
     }
 
     private Component line(String key, Object... pairs) {
