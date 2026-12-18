@@ -7,7 +7,7 @@ description: Resumen de tu muerte - quien te hizo dano, con que y cuanto.
 
 commands:
   recap:
-    description: Ver el resumen de tu ultima muerte
+    description: Ver todas tus muertes
     usage: /recap [jugador | reload]
     aliases: [muerte]
 

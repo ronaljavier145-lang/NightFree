@@ -7,10 +7,106 @@ window-seconds: 15
 # Avisar al que ayudó si hizo al menos este porcentaje del daño (0 = desactivado).
 assist-percent: 25
 
+# Muertes que se guardan por jugador (las más viejas se borran).
+max-deaths: 500
+
 # Mundos donde no se hace nada.
 disabled-worlds: []
 
 menu-title: "&#8A5CF6&lResumen de muerte"
+
+# Resumen en el chat al morir.
+summary:
+  enabled: true
+  lines: 3
+
+date-format: "dd/MM HH:mm"
+
+sounds:
+  death: ""
+  menu: "ui.button.click 0.6 1.2"
+
+bar:
+  symbol: "|"
+  full-color: "&#FF6B6B"
+  empty-color: "&8"
+
+words:
+  fists: "los puños"
+  projectile: "Proyectil"
+  trident: "Tridente"
+  tnt: "TNT"
+  attack: "ataque"
+  unknown: "Desconocido"
+  damage: "Daño"
+
+causes:
+  FALL: "Caída"
+  FIRE: "Fuego"
+  FIRE_TICK: "Fuego"
+  CAMPFIRE: "Fogata"
+  LAVA: "Lava"
+  VOID: "El vacío"
+  DROWNING: "Ahogo"
+  BLOCK_EXPLOSION: "Explosión"
+  ENTITY_EXPLOSION: "Explosión"
+  MAGIC: "Magia"
+  POISON: "Veneno"
+  WITHER: "Wither"
+  STARVATION: "Hambre"
+  SUFFOCATION: "Asfixia"
+  LIGHTNING: "Rayo"
+  FREEZE: "Congelación"
+  THORNS: "Espinas"
+
+menus:
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  death:
+    material: SKELETON_SKULL
+    name: "&#FF6B6B&l#{number} &#FFFFFF{killer}"
+    lore:
+      - "&7Fecha: &f{date}"
+      - "&7Con: &#FFD166{weapon}"
+      - "&7Daño: &#FF6B6B{damage} ❤"
+      - "&7Lugar: &f{x} {y} {z} &8({world})"
+      - "&#7CFC9AClic para ver el detalle"
+  info:
+    material: BOOK
+    name: "&#8A5CF6&lMuertes de {player}"
+    lore:
+      - "&7Total guardadas: &f{total}"
+      - "&7Página &f{page}&7/&f{pages}"
+  previous: {material: ARROW, name: "&#FFD166◀ Anterior"}
+  next: {material: ARROW, name: "&#FFD166Siguiente ▶"}
+  back: {material: ARROW, name: "&#FFD166◀ Volver"}
+  summary-player:
+    material: SKELETON_SKULL
+    name: "&#8A5CF6&lTu muerte"
+    lore:
+      - "&7Te remató: &#FF6B6B{killer}"
+      - "&7Con: &#FFD166{weapon}"
+      - "&7Daño recibido: &#FF6B6B{damage} ❤"
+      - "&7Lugar: &f{x} {y} {z}"
+      - "&7Distancia: &f{distance} bloques"
+      - "&7Vida del rival: &#FF6B6B{health} ❤"
+  summary-other:
+    material: SKELETON_SKULL
+    name: "&#8A5CF6&lTu muerte"
+    lore:
+      - "&7Causa: &#FF6B6B{killer}"
+      - "&7Daño recibido: &#FF6B6B{damage} ❤"
+      - "&7Lugar: &f{x} {y} {z}"
+  source:
+    material: PAPER
+    name: "&#FFFFFF&l{source}"
+    lore:
+      - "&7Arma: &#FFD166{weapon}"
+      - "&7Daño: &#FF6B6B{damage} ❤"
+      - "&7Golpes: &f{hits}"
+      - "&7Parte del total: &#7CFC9A{percent}%"
+      - "{bar}"
 
 messages:
   prefix: "&#8A5CF6&l☠ Recap &8» &r"
@@ -19,7 +115,7 @@ messages:
   summary-line: " &8▪ &#FFFFFF{source} &8- &#FF6B6B{damage} ❤ &8(&#FFD166{percent}%&8, &7{hits} golpes&8)"
   summary-button: "&#7CFC9A&n[Clic para ver el detalle]"
   assist: "&#7CFC9A✔ Asistencia: &#FFFFFFhiciste el &#FFD166{percent}% &#FFFFFFdel daño a &#FF6B6B{victim}"
-  none: "&#B0B0B0Todavía no hay ningún resumen."
+  none: "&#B0B0B0Todavía no hay muertes guardadas."
   no-permission: "&#FF5A5F✖ No tienes permiso."
   player-only: "&#FF5A5FSolo jugadores."
   reloaded: "&#7CFC9A✔ Configuración recargada."
