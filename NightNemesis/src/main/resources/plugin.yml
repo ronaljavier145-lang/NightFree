@@ -8,7 +8,7 @@ description: Rivalidades y venganzas entre jugadores.
 commands:
   nemesis:
     description: Ver tus rivales
-    usage: /nemesis [top | reset <jugador> | reload]
+    usage: /nemesis [top | claim | msg <texto> | rewards [on|off] | reset <jugador> | reload]
 
 permissions:
   nightnemesis.use:

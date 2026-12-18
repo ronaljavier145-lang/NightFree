@@ -22,6 +22,76 @@ nemesis-commands: []
 
 disabled-worlds: []
 
+# ----- Premio por matar a tu némesis (cuando te iba ganando) -----
+# Los items se eligen en el juego con /nemesis rewards
+revenge-reward:
+  enabled: true
+  # true: se recoge con /nemesis claim. false: se entrega al momento.
+  claim: true
+  # Anti-trampa: minutos antes de volver a ganar premio contra la misma persona.
+  cooldown-minutes: 30
+
+# ----- Chat entre némesis -----
+chat:
+  # Frases automáticas que "dice" el ganador. Se elige una al azar.
+  phrases-enabled: true
+  # true: las ve todo el servidor. false: solo los dos.
+  phrases-public: false
+  phrase-format: "&8[&#FF4D6D⚔&8] &#FF4D6D{player} &8» &#FFFFFF{message}"
+  nemesis-phrases:
+    - "Ya te tengo medido, {victim}."
+    - "{victim}, ¿otra vez tú?"
+  dominating-phrases:
+    - "Esto ya es costumbre, {victim}."
+    - "Sigue intentándolo, {victim}."
+  revenge-phrases:
+    - "¿Quién manda ahora, {victim}?"
+    - "Te la debía, {victim}."
+  # /nemesis msg <texto>: hablarle a tu némesis.
+  msg-enabled: true
+  msg-cooldown-seconds: 30
+  msg-format: "&8[&#FF4D6D⚔&8] &#FF4D6D{player} &8→ &#FFD166{victim}&8: &#FFFFFF{message}"
+
+menus:
+  claim-title: "&8Tus premios"
+  take-all:
+    material: HOPPER
+    name: "&#7CFC9A&lSacar todo"
+    lore:
+      - "&7Items guardados: &f{amount}"
+      - "&7Lo que no quepa se queda aquí."
+  previous:
+    material: ARROW
+    name: "&#FFD166« Anterior"
+  next:
+    material: ARROW
+    name: "&#FFD166Siguiente »"
+  rewards-title: "&8Premio por venganza"
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  help:
+    material: BOOK
+    name: "&#FFD166&lCómo se usa"
+    lore:
+      - "&7Shift + clic en tu inventario: &fañadir"
+      - "&7Con un item en el cursor, clic: &fponerlo"
+      - "&7Clic izquierdo / derecho: &f+1 / -1"
+      - "&7Shift + clic en el menú: &fquitar"
+      - "&7Se guarda solo. No pierdes tus items."
+
+# Cuántas líneas muestran /nemesis y /nemesis top.
+list-size: 15
+top-size: 10
+
+# "sonido volumen tono". Vacío = sin sonido.
+sounds:
+  nemesis: "entity.wither.spawn 0.4 1.4"
+  revenge: "ui.toast.challenge_complete 1 1"
+  claim: "entity.player.levelup 1 1.5"
+
+# Los mensajes y títulos vacíos ("") no se muestran.
+
 messages:
   prefix: "&#FF4D6D&l⚔ Némesis &8» &r"
   nemesis: "&#FF4D6D&l{player} &#E5E7EBes ahora la &#FF4D6D&lNÉMESIS &#E5E7EBde &#FFFFFF{victim}&#E5E7EB."
@@ -42,4 +112,14 @@ messages:
   unknown: "&#FF5A5F✖ No conozco a ese jugador."
   no-permission: "&#FF5A5F✖ No tienes permiso."
   player-only: "&#FF5A5FSolo jugadores."
+  reward-ready: "&#FFD166🎁 Premio por vencer a {victim}. Usa &#FFFFFF/nemesis claim"
+  claimed: "&#7CFC9A✔ Sacaste {amount} item(s)."
+  nothing-to-claim: "&#B0B0B0No tienes premios pendientes."
+  inventory-full: "&#FF5A5F✖ No cabe todo. Lo demás sigue guardado en /nemesis claim"
+  reward-on: "&#7CFC9A✔ Premio por venganza activado."
+  reward-off: "&#B0B0B0Premio por venganza desactivado."
+  msg-usage: "&#FFD166Usa /nemesis msg <texto>"
+  msg-nobody: "&#B0B0B0No tienes ningún némesis conectado."
+  msg-wait: "&#FFD166Espera {seconds} segundos."
+  msg-disabled: "&#B0B0B0Los mensajes están desactivados."
   reloaded: "&#7CFC9A✔ Configuración recargada."
