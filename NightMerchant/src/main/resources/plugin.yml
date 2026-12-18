@@ -8,7 +8,7 @@ description: Un mercader que aparece un rato con ofertas limitadas.
 commands:
   mercader:
     description: El mercader nocturno
-    usage: /mercader [where | start | aqui | stop | setspot | reload]
+    usage: /mercader [where | start | aqui | stop | setspot | ofertas | reload]
 
 permissions:
   nightmerchant.admin:

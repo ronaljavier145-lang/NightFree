@@ -1,26 +1,107 @@
 # NightMerchant - un mercader que viene y se va.
-# Colores: & o &#RRGGBB
+# Colores: & o &#RRGGBB. Un mensaje, sonido o partícula vacío ("") se desactiva.
+# Las ofertas se editan dentro del juego: /mercader ofertas
+# Después de cambiar algo: /mercader reload
 
-# Cada cuántos minutos aparece solo (0 = solo con /mercader start).
-every-minutes: 45
-# Minutos que se queda.
+# ----- Cuándo aparece -----
+schedule:
+  enabled: true
+  # Cada cuántos minutos (0 = no usar).
+  every-minutes: 45
+  # Horas fijas, formato 24 h. Ejemplo: ["13:00", "18:30", "21:00"]
+  times: []
+  # Días. Vacío = todos. Ejemplo: ["viernes", "sabado", "domingo"]
+  days: []
+  # Vacío = la hora de tu PC. Ejemplo: "America/Mexico_City"
+  timezone: ""
+min-players: 1
+
+# ----- El mercader -----
 stays-minutes: 5
-# Cuántas ofertas al azar trae en cada visita (máximo recomendado 8).
+leaving-warning-seconds: 60
 offers-per-visit: 5
-
 name: "&#B983FF&lMercader Nocturno &7({time})"
+# WANDERING_TRADER o VILLAGER
+entity: WANDERING_TRADER
+glow: true
+silent: true
+# Si comprar da experiencia.
+give-xp: false
 
-# price / price2 = MATERIAL:cantidad   ·   item = MATERIAL:cantidad
-# uses = cuántas veces se puede comprar ENTRE TODOS en una visita
+sounds:
+  arrive: "entity.evoker.prepare_summon 2 1.2"
+  leave: "entity.enderman.teleport 1 0.8"
+  open: "entity.wandering_trader.yes 1 1"
+
+particles:
+  arrive: PORTAL
+  idle: WITCH
+  leave: PORTAL
+
+# ----- Menú de ofertas (admin) -----
+menus:
+  list-title: "&#B983FF&lOfertas del mercader"
+  offer-title: "&#B983FF&lEditar oferta"
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  offer:
+    material: PAPER
+    name: "&#B983FF&lOferta {number}"
+    lore:
+      - "&7Precio: &f{price}"
+      - "&7Segundo precio: &f{price2}"
+      - "&7Vende: &#7CFC9A{item}"
+      - "&7Usos por visita: &f{uses}"
+      - ""
+      - "&#FFD166Clic para editar"
+  new:
+    material: LIME_CONCRETE
+    name: "&#7CFC9A&l+ Nueva oferta"
+  label-price:
+    material: GOLD_INGOT
+    name: "&#FFD166&l⬇ 1. PRECIO"
+    lore:
+      - "&7Lo que paga el jugador."
+      - "&7Pon el item en la casilla de abajo."
+  label-price2:
+    material: IRON_INGOT
+    name: "&#B0B0B0&l⬇ 2. SEGUNDO PRECIO"
+    lore:
+      - "&7Opcional: puedes dejarlo vacío."
+  label-item:
+    material: CHEST
+    name: "&#7CFC9A&l⬇ 3. LO QUE VENDE"
+    lore:
+      - "&7Lo que recibe el jugador."
+      - ""
+      - "&7Clic con un item: &fponerlo"
+      - "&7Clic izq. / der.: &fcantidad +1 / -1"
+      - "&7Shift + clic: &fquitarlo"
+      - "&7No pierdes tus items."
+  uses-less:
+    material: RED_CONCRETE
+    name: "&#FF5A5F&l-1 uso"
+    lore: ["&7Shift: -10"]
+  uses:
+    material: CLOCK
+    name: "&#4CC9F0&lSe puede comprar {uses} veces"
+    lore: ["&7Entre todos los jugadores, en cada visita."]
+  uses-more:
+    material: LIME_CONCRETE
+    name: "&#7CFC9A&l+1 uso"
+    lore: ["&7Shift: +10"]
+  back:
+    material: ARROW
+    name: "&#FFD166◀ Volver (ya está guardado)"
+  delete:
+    material: BARRIER
+    name: "&#FF5A5F&lBorrar esta oferta"
+
+# Solo rellenan el menú la primera vez.
 offers:
-  apple:
-    price: "EMERALD:8"
-    item: "GOLDEN_APPLE:4"
-    uses: 6
-  pearls:
-    price: "GOLD_INGOT:12"
-    item: "ENDER_PEARL:8"
-    uses: 5
+  apple: {price: "EMERALD:8", item: "GOLDEN_APPLE:4", uses: 6}
+  pearls: {price: "GOLD_INGOT:12", item: "ENDER_PEARL:8", uses: 5}
   sword:
     price: "DIAMOND:12"
     price2: "EMERALD:16"
@@ -28,35 +109,19 @@ offers:
     name: "&#B983FF&lColmillo Nocturno"
     enchants: ["sharpness:5", "looting:3", "unbreaking:3"]
     uses: 1
-  totem:
-    price: "DIAMOND:16"
-    item: "TOTEM_OF_UNDYING:1"
-    uses: 2
-  xp:
-    price: "IRON_INGOT:24"
-    item: "EXPERIENCE_BOTTLE:32"
-    uses: 8
-  elytra:
-    price: "NETHERITE_INGOT:2"
-    price2: "DIAMOND:32"
-    item: "ELYTRA:1"
-    uses: 1
-  mending:
-    price: "EMERALD:48"
-    item: "ENCHANTED_BOOK:1"
-    enchants: ["mending:1"]
-    uses: 2
-  obsidian:
-    price: "COAL:32"
-    item: "OBSIDIAN:16"
-    uses: 10
+  totem: {price: "DIAMOND:16", item: "TOTEM_OF_UNDYING:1", uses: 2}
+  xp: {price: "IRON_INGOT:24", item: "EXPERIENCE_BOTTLE:32", uses: 8}
+  elytra: {price: "NETHERITE_INGOT:2", price2: "DIAMOND:32", item: "ELYTRA:1", uses: 1}
+  mending: {price: "EMERALD:48", item: "ENCHANTED_BOOK:1", enchants: ["mending:1"], uses: 2}
+  obsidian: {price: "COAL:32", item: "OBSIDIAN:16", uses: 10}
 
 messages:
   prefix: "&#B983FF&l✧ Mercader &8» &r"
   arrived: "&#E5E7EB¡El &#B983FFMercader Nocturno &#E5E7EBestá en &#FFFFFF{x} {y} {z}&#E5E7EB! Se va en {minutes} minutos."
-  leaving: "&#FFD166El mercader se va en 1 minuto."
+  leaving: "&#FFD166El mercader se va en {seconds} segundos."
   left: "&#B0B0B0El mercader se ha marchado."
   where: "&#E5E7EBEl mercader está en &#FFFFFF{x} {y} {z} &7({time})"
+  next: "&#E5E7EBEl mercader vuelve en &#FFFFFF{time}&#E5E7EB."
   none: "&#B0B0B0El mercader no está ahora."
   running: "&#FF5A5F✖ El mercader ya está aquí."
   spot-set: "&#7CFC9A✔ El mercader aparecerá aquí."
