@@ -1,13 +1,44 @@
-# NightTrack - contador de bajas en el arma.
-# Colores: & o &#RRGGBB
+# NightTrack - armas y herramientas que suben de rango.
+# Colores: & o &#RRGGBB. Un mensaje o sonido vacío ("") se desactiva.
+# Después de cambiar algo: /track reload
 
-# Contar también bajas de mobs (en una línea aparte).
+# true: el contador se pone solo. false: solo con /track.
+auto: true
 count-mobs: true
-
-# Anti-trampa: segundos mínimos entre dos bajas de la misma víctima (jugadores).
+count-blocks: true
+count-in-creative: false
+# Anti-trampa: segundos entre dos bajas de la misma víctima.
 seconds-between-kills: 10
+disabled-worlds: []
 
-# Rangos según las bajas de JUGADORES. Formato: bajas mínimas: "nombre"
+# Qué items cuentan. "_SWORD" = todo lo que termine así.
+weapons: ["_SWORD", "_AXE", "_SPEAR", "BOW", "CROSSBOW", "TRIDENT", "MACE"]
+tools: ["_PICKAXE", "_SHOVEL", "_HOE", "_AXE", "SHEARS"]
+
+# ----- Qué hay que minar para subir -----
+# Cada línea es  BLOQUE: puntos.  "*" = cualquier bloque, "_ORE" = todos los que terminen así,
+# o el nombre exacto (DIAMOND_ORE). Con 0 puntos ese bloque no cuenta.
+# Si solo quieres que cuenten minerales en el pico, borra la línea "*".
+mining:
+  _PICKAXE:
+    "*": 1
+    STONE: 1
+    _ORE: 1
+  _AXE:
+    "*": 1
+    _LOG: 1
+  _SHOVEL:
+    "*": 1
+  _HOE:
+    "*": 1
+  # Para las demás herramientas.
+  default:
+    "*": 1
+# Las hachas son arma y herramienta. kills = suben matando jugadores. blocks = suben rompiendo bloques.
+both-level-by: kills
+
+# ----- Rangos: "cantidad mínima": "nombre" -----
+# Armas: bajas de jugadores.
 ranks:
   0: "&#B0B0B0Novata"
   5: "&#7CFC9ABronce"
@@ -15,7 +46,18 @@ ranks:
   35: "&#FFD166Oro"
   75: "&#B983FFAmatista"
   150: "&#FF6B6B&lLEYENDA"
+# Herramientas: puntos de bloques rotos.
+tool-ranks:
+  0: "&#B0B0B0Novata"
+  100: "&#7CFC9ABronce"
+  500: "&#4CC9F0Plata"
+  2000: "&#FFD166Oro"
+  6000: "&#B983FFAmatista"
+  15000: "&#FF6B6B&lLEYENDA"
 
+# ----- Cómo se ve el item (la ventana al pasar el ratón) -----
+# Puedes cambiar, borrar o añadir líneas. Variables: {rank} {players} {mobs} {blocks} {last} {progress}
+# Se actualiza al coger el item o con /track reload.
 lore:
   - "&8&m                    "
   - "&7Rango: {rank}"
@@ -24,16 +66,100 @@ lore:
   - "&7Última víctima: &f{last}"
   - "{progress}"
   - "&8&m                    "
+tool-lore:
+  - "&8&m                    "
+  - "&7Rango: {rank}"
+  - "&7Bloques: &#7CFC9A{blocks}"
+  - "{progress}"
+  - "&8&m                    "
+# Línea extra en las hachas.
+axe-blocks-line: "&7Bloques: &#7CFC9A{blocks}"
+# Ventana distinta para un tipo de item. Ejemplo (quita los {} y los # para usarlo):
+#   lore-by-item:
+#     _PICKAXE:
+#       - "&#4CC9F0⛏ Pico de {rank}"
+#       - "&7Minado: &f{blocks}"
+#       - "{progress}"
+lore-by-item: {}
+progress-bar:
+  symbol: "|"
+  length: 20
+  full-color: "&#4CC9F0"
+  empty-color: "&8"
+  format: "{bar} &7{current}/{next}"
+  max-text: "&#FFD166★ Rango máximo ★"
+
+# ----- Al subir de rango -----
+animation:
+  enabled: true
+  particle: END_ROD
+  duration-ticks: 40
+  radius: 0.9
+  title-frames:
+    - "&8✦"
+    - "&#4CC9F0✦ &#FFFFFF&lSUBIÓ &#4CC9F0✦"
+    - "&#FFD166★ &#FFFFFF&l¡SUBIÓ DE RANGO! &#FFD166★"
+    - "&#FFD166&l✦ {rank} &#FFD166&l✦"
+  subtitle: "&7Tu item es ahora {rank}"
+
+sounds:
+  rank-up: "entity.player.levelup 1 0.8"
+  claim: "entity.player.levelup 1 1.5"
+  enabled: "block.enchantment_table.use 1 1.2"
+
+# ----- Premios -----
+# Los items se eligen en el juego: /track rewards weapon 5  o  /track rewards tool 100
+rewards:
+  enabled: true
+  # true: cada jugador gana cada premio una sola vez (evita que lo repitan con otro item).
+  once-per-player: true
+# Comandos de consola que se ejecutan al reclamar. Ejemplo:
+#   weapon-5: ["eco give {player} 100"]
+reward-commands: {}
+
+menus:
+  claim-title: "&8Tus premios"
+  take-all:
+    material: HOPPER
+    name: "&#7CFC9A&lSacar todo"
+    lore:
+      - "&7Items guardados: &f{amount}"
+      - "&7Lo que no quepa se queda aquí."
+  previous:
+    material: ARROW
+    name: "&#FFD166« Anterior"
+  next:
+    material: ARROW
+    name: "&#FFD166Siguiente »"
+  rewards-title: "&8Premios: {rank}"
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  help:
+    material: BOOK
+    name: "&#FFD166&lCómo se usa"
+    lore:
+      - "&7Shift + clic en tu inventario: &fañadir"
+      - "&7Con un item en el cursor, clic: &fponerlo"
+      - "&7Clic izquierdo / derecho: &f+1 / -1"
+      - "&7Shift + clic en el menú: &fquitar"
+      - "&7Se guarda solo. No pierdes tus items."
 
 messages:
   prefix: "&#4CC9F0&l✦ Track &8» &r"
-  enabled: "&#7CFC9A✔ Contador puesto en tu arma."
-  already: "&#FFD166Esa arma ya tiene contador."
+  enabled: "&#7CFC9A✔ Contador puesto."
+  already: "&#FFD166Ese item ya tiene contador."
   disabled: "&#B0B0B0Contador quitado."
-  none: "&#B0B0B0Esa arma no tiene contador."
-  not-weapon: "&#FF5A5F✖ Sujeta una espada, hacha, arco, ballesta, tridente, maza o lanza."
-  rank-up: "&#FFFFFFTu arma subió a {rank}&#FFFFFF. &7({players} bajas)"
-  rank-broadcast: "&#FFFFFFEl arma de &#4CC9F0{player} &#FFFFFFalcanzó el rango {rank}"
+  not-weapon: "&#FF5A5F✖ Sujeta un arma o una herramienta."
+  rank-up: "&#FFFFFF¡Subiste a {rank}&#FFFFFF! &7({amount})"
+  # Anuncio para todo el servidor. Vacío = no se anuncia.
+  rank-broadcast: ""
+  reward-ready: "&#FFD166🎁 Tienes un premio por {rank}&#FFD166. Usa &#FFFFFF/track claim"
+  pending: "&#FFD166Tienes {amount} premio(s) sin reclamar: &#FFFFFF/track claim"
+  claimed: "&#7CFC9A✔ Sacaste {amount} item(s)."
+  nothing-to-claim: "&#B0B0B0No tienes premios pendientes."
+  inventory-full: "&#FF5A5F✖ No cabe todo. Lo demás sigue guardado en /track claim"
+  rewards-usage: "&#FFD166Usa /track rewards weapon <{weapon}> &7o &#FFD166/track rewards tool <{tool}>"
   no-permission: "&#FF5A5F✖ No tienes permiso."
   player-only: "&#FF5A5FSolo jugadores."
   reloaded: "&#7CFC9A✔ Configuración recargada."

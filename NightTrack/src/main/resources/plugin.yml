@@ -7,8 +7,8 @@ description: Tu arma cuenta sus bajas y sube de rango.
 
 commands:
   track:
-    description: Poner o quitar el contador de tu arma
-    usage: /track [on | off | reload]
+    description: Contador, premios y rangos de tus items
+    usage: /track [on | off | claim | rewards | reload]
 
 permissions:
   nighttrack.use:
