@@ -3,7 +3,7 @@ package net.nightfox.nightnemesis;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.bukkit.Sound;
+
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -13,6 +13,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -26,27 +27,43 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class NightNemesisPlugin extends JavaPlugin implements Listener {
 
     private Text text;
+    private Fx fx;
     private File file;
     private YamlConfiguration data;
     private boolean dirty;
+    private ItemMenu menu;
+    private ClaimMenu claims;
+    private File rewardsFile;
+    private YamlConfiguration rewards;
+    private final Map<UUID, Long> lastMessage = new HashMap<>();
     private final Map<String, Long> lastCounted = new HashMap<>();
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         text = new Text(this);
+        fx = new Fx(this);
         file = new File(getDataFolder(), "data.yml");
         data = YamlConfiguration.loadConfiguration(file);
+        menu = new ItemMenu(this);
+        rewardsFile = new File(getDataFolder(), "rewards.yml");
+        rewards = YamlConfiguration.loadConfiguration(rewardsFile);
         getServer().getPluginManager().registerEvents(this, this);
+        claims = new ClaimMenu(this, text, fx, this::stash, this::setStash);
+        getServer().getPluginManager().registerEvents(menu, this);
+        getServer().getPluginManager().registerEvents(claims, this);
         Bukkit.getScheduler().runTaskTimer(this, this::save, 1200L, 1200L);
     }
 
     @Override
     public void onDisable() {
+        menu.closeAll();
+        claims.closeAll();
         save();
     }
 
@@ -110,10 +127,12 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         } else if (count == needed) {
             text.broadcast("nemesis", "player", killer.getName(), "victim", victim.getName());
             text.title(victim, "title-nemesis", "subtitle-nemesis-victim", "player", killer.getName());
-            killer.playSound(killer.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.4f);
+            fx.play(killer, "sounds.nemesis");
+            phrase("chat.nemesis-phrases", killer, victim);
             run("nemesis-commands", killer, victim);
         } else if (count > needed) {
             text.broadcast("dominating", "player", killer.getName(), "victim", victim.getName(), "count", count);
+            phrase("chat.dominating-phrases", killer, victim);
         }
     }
 
@@ -123,7 +142,7 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         dirty = true;
         text.broadcast("revenge", "player", killer.getName(), "victim", victim.getName());
         text.title(killer, "title-revenge", "subtitle-revenge", "victim", victim.getName());
-        killer.playSound(killer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+        fx.play(killer, "sounds.revenge");
 
         for (String line : getConfig().getStringList("revenge-effects")) {
             String[] parts = line.split(":");
@@ -139,7 +158,163 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
                 getLogger().warning("Efecto mal escrito: " + line);
             }
         }
+        phrase("chat.revenge-phrases", killer, victim);
         run("revenge-commands", killer, victim);
+        reward(killer, victim);
+    }
+
+    // ---------- Premio por vengarse ----------
+
+    private List<ItemStack> rewardItems() {
+        List<ItemStack> out = new ArrayList<>();
+        for (Object o : rewards.getList("items", List.of())) {
+            if (o instanceof ItemStack stack && !stack.getType().isAir()) {
+                out.add(stack.clone());
+            }
+        }
+        return out;
+    }
+
+    private void saveRewardItems(List<ItemStack> items) {
+        rewards.set("items", items);
+        try {
+            rewards.save(rewardsFile);
+        } catch (IOException e) {
+            getLogger().severe("No se pudo guardar rewards.yml: " + e.getMessage());
+        }
+    }
+
+    private void reward(Player killer, Player victim) {
+        if (!getConfig().getBoolean("revenge-reward.enabled") || rewardItems().isEmpty()) {
+            return;
+        }
+        // Anti-trampa: dos amigos no pueden repetirlo sin parar.
+        String cooldown = "rewarded." + killer.getUniqueId() + "." + victim.getUniqueId();
+        long now = System.currentTimeMillis();
+        if (now - data.getLong(cooldown, 0L) < getConfig().getLong("revenge-reward.cooldown-minutes") * 60_000L) {
+            return;
+        }
+        data.set(cooldown, now);
+        String key = "pending." + killer.getUniqueId();
+        data.set(key, data.getInt(key, 0) + 1);
+        dirty = true;
+        if (getConfig().getBoolean("revenge-reward.claim")) {
+            text.send(killer, "reward-ready", "victim", victim.getName());
+        } else {
+            // Un tick después, para que el jugador muerto ya haya soltado sus cosas.
+            Bukkit.getScheduler().runTask(this, () -> deliver(killer));
+        }
+        save();
+    }
+
+    /** Items ganados que todavía no se han sacado. */
+    private List<ItemStack> stash(UUID player) {
+        List<ItemStack> out = new ArrayList<>();
+        for (Object o : data.getList("stash." + player, List.of())) {
+            if (o instanceof ItemStack stack && !stack.getType().isAir()) {
+                out.add(stack.clone());
+            }
+        }
+        return out;
+    }
+
+    private void setStash(UUID player, List<ItemStack> items) {
+        data.set("stash." + player, items.isEmpty() ? null : items);
+        dirty = true;
+        save();
+    }
+
+    /** Pasa los premios pendientes a la lista de items. */
+    private void unpack(UUID player) {
+        int pending = data.getInt("pending." + player, 0);
+        if (pending <= 0 || rewardItems().isEmpty()) {
+            return;
+        }
+        List<ItemStack> stash = stash(player);
+        for (int i = 0; i < pending; i++) {
+            stash.addAll(rewardItems());
+        }
+        data.set("pending." + player, null);
+        setStash(player, stash);
+    }
+
+    private void claim(Player player) {
+        unpack(player.getUniqueId());
+        if (stash(player.getUniqueId()).isEmpty()) {
+            text.send(player, "nothing-to-claim");
+        } else {
+            claims.open(player);
+        }
+    }
+
+    /** Sin /nemesis claim: entrega lo que quepa y guarda el resto. */
+    private void deliver(Player player) {
+        unpack(player.getUniqueId());
+        List<ItemStack> left = new ArrayList<>();
+        stash(player.getUniqueId()).forEach(s -> left.addAll(player.getInventory().addItem(s).values()));
+        setStash(player.getUniqueId(), left);
+        fx.play(player, "sounds.claim");
+        if (!left.isEmpty()) {
+            text.send(player, "inventory-full");
+        }
+    }
+    // ---------- Chat entre némesis ----------
+
+    /** Frase al azar que "dice" el ganador al perdedor. */
+    private void phrase(String path, Player killer, Player victim) {
+        List<String> phrases = getConfig().getStringList(path);
+        if (!getConfig().getBoolean("chat.phrases-enabled") || phrases.isEmpty()) {
+            return;
+        }
+        String phrase = phrases.get(ThreadLocalRandom.current().nextInt(phrases.size()));
+        String line = Text.fill(getConfig().getString("chat.phrase-format", "{player}: {message}"),
+                "player", killer.getName(), "victim", victim.getName(), "message",
+                Text.fill(phrase, "player", killer.getName(), "victim", victim.getName()));
+        if (getConfig().getBoolean("chat.phrases-public")) {
+            Bukkit.broadcast(Text.of(line));
+        } else {
+            killer.sendMessage(Text.of(line));
+            victim.sendMessage(Text.of(line));
+        }
+    }
+
+    private void message(Player from, String[] args) {
+        if (!getConfig().getBoolean("chat.msg-enabled")) {
+            text.send(from, "msg-disabled");
+            return;
+        }
+        String words = Text.clean(String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length))).trim();
+        if (words.isEmpty()) {
+            text.send(from, "msg-usage");
+            return;
+        }
+        int needed = Math.max(2, getConfig().getInt("kills-to-nemesis", 3));
+        UUID me = from.getUniqueId();
+        List<Player> rivals = new ArrayList<>();
+        for (Player other : Bukkit.getOnlinePlayers()) {
+            UUID id = other.getUniqueId();
+            if (!id.equals(me) && (streak(me, id) >= needed || streak(id, me) >= needed)) {
+                rivals.add(other);
+            }
+        }
+        if (rivals.isEmpty()) {
+            text.send(from, "msg-nobody");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long wait = getConfig().getInt("chat.msg-cooldown-seconds") * 1000L - (now - lastMessage.getOrDefault(me, 0L));
+        if (wait > 0) {
+            text.send(from, "msg-wait", "seconds", (wait + 999) / 1000);
+            return;
+        }
+        lastMessage.put(me, now);
+        for (Player rival : rivals) {
+            var line = Text.of(Text.fill(getConfig().getString("chat.msg-format", "{player} > {victim}: {message}"),
+                    "player", from.getName(), "victim", rival.getName(), "message", words));
+            from.sendMessage(line);
+            rival.sendMessage(line);
+            getLogger().info(from.getName() + " -> " + rival.getName() + ": " + words);
+        }
     }
 
     private void run(String key, Player killer, Player victim) {
@@ -160,14 +335,16 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-        if (sub.equals("reload") || sub.equals("reset")) {
+        if (sub.equals("reload") || sub.equals("reset") || sub.equals("rewards")) {
             if (!sender.hasPermission("nightnemesis.admin")) {
                 text.send(sender, "no-permission");
             } else if (sub.equals("reload")) {
                 reloadConfig();
                 text.send(sender, "reloaded");
-            } else {
+            } else if (sub.equals("reset")) {
                 reset(sender, args.length > 1 ? args[1] : "");
+            } else {
+                editReward(sender, args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "");
             }
             return true;
         }
@@ -175,12 +352,28 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
             text.send(sender, "no-permission");
         } else if (sub.equals("top")) {
             top(sender);
+        } else if (sender instanceof Player player && sub.equals("claim")) {
+            claim(player);
+        } else if (sender instanceof Player player && sub.equals("msg")) {
+            message(player, args);
         } else if (sender instanceof Player player) {
             mine(player);
         } else {
             text.send(sender, "player-only");
         }
         return true;
+    }
+
+    private void editReward(CommandSender sender, String option) {
+        if (option.equals("on") || option.equals("off")) {
+            getConfig().set("revenge-reward.enabled", option.equals("on"));
+            saveConfig();
+            text.send(sender, option.equals("on") ? "reward-on" : "reward-off");
+        } else if (sender instanceof Player player) {
+            menu.open(player, getConfig().getString("menus.rewards-title", ""), rewardItems(), this::saveRewardItems);
+        } else {
+            text.send(sender, "player-only");
+        }
     }
 
     private void mine(Player player) {
@@ -206,7 +399,7 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
             return;
         }
         text.send(player, "header");
-        lines.stream().limit(15).forEach(l -> player.sendMessage(Text.of(l)));
+        lines.stream().limit(Math.max(1, getConfig().getInt("list-size"))).forEach(l -> player.sendMessage(Text.of(l)));
     }
 
     private void top(CommandSender sender) {
@@ -218,7 +411,7 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         List<String> ids = new ArrayList<>(section.getKeys(false));
         ids.sort((a, b) -> Integer.compare(section.getInt(b), section.getInt(a)));
         text.send(sender, "top-header");
-        for (int i = 0; i < Math.min(10, ids.size()); i++) {
+        for (int i = 0; i < Math.min(Math.max(1, getConfig().getInt("top-size")), ids.size()); i++) {
             sender.sendMessage(Text.of(text.raw("top-line", "rank", i + 1,
                     "player", name(ids.get(i)), "count", section.getInt(ids.get(i)))));
         }
@@ -253,11 +446,15 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length != 1) {
+        boolean admin = sender.hasPermission("nightnemesis.admin");
+        List<String> options;
+        if (args.length == 1) {
+            options = admin ? List.of("top", "claim", "msg", "rewards", "reset", "reload") : List.of("top", "claim", "msg");
+        } else if (admin && args.length == 2 && args[0].equalsIgnoreCase("rewards")) {
+            options = List.of("on", "off");
+        } else {
             return null;
         }
-        List<String> options = sender.hasPermission("nightnemesis.admin")
-                ? List.of("top", "reset", "reload") : List.of("top");
-        return options.stream().filter(o -> o.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        return options.stream().filter(o -> o.startsWith(args[args.length - 1].toLowerCase(Locale.ROOT))).toList();
     }
 }
