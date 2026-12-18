@@ -1,40 +1,88 @@
 # NightMeteor - cae un meteorito y entre todos pican el núcleo.
-# No pone ni rompe bloques: no daña tu mapa.
-# Colores: & o &#RRGGBB
+# Colores: & o &#RRGGBB. Un mensaje, sonido o partícula vacío ("") se desactiva.
+# Después de cambiar algo: /meteor reload
 
-# Cada cuántos minutos cae solo (0 = solo con /meteor start).
-every-minutes: 30
-# Jugadores mínimos conectados para que caiga solo.
+# ----- Cuándo cae -----
+schedule:
+  enabled: true
+  # Cada cuántos minutos (0 = no usar).
+  every-minutes: 30
+  # Horas fijas, formato 24 h. Ejemplo: ["13:00", "18:30", "21:00"]
+  times: []
+  # Días. Vacío = todos. Ejemplo: ["viernes", "sabado", "domingo"]
+  days: []
+  # Vacío = la hora de tu PC. Ejemplo: "America/Mexico_City"
+  timezone: ""
 min-players: 2
 
-# Zona donde cae. Deja world vacío para usar el spawn del primer mundo.
+# Zona donde cae. world vacío = spawn del primer mundo.
 area:
   world: ""
   x: 0
   z: 0
   radius: 150
 
-# Segundos de aviso antes de que caiga.
+# ----- El meteorito -----
 warning-seconds: 20
-# Segundos que dura en el suelo antes de desaparecer.
 lifetime-seconds: 240
-# Golpes necesarios para romperlo (entre todos).
 core-health: 60
-# Golpes mínimos para recibir premio.
+hit-cooldown-ms: 400
 min-hits: 3
+core-size: 1.6
+core-block: CRYING_OBSIDIAN
+glow: true
+glow-color: "FF8C00"
+fall:
+  block: MAGMA_BLOCK
+  height: 50
+  # Bloques por tick.
+  speed: 1.25
 
-# Premios. Formato: MATERIAL:minimo:maximo:probabilidad(%)
-loot:
-  - "DIAMOND:1:3:70"
-  - "EMERALD:2:6:80"
-  - "GOLDEN_APPLE:1:2:45"
-  - "EXPERIENCE_BOTTLE:4:12:90"
-  - "NETHERITE_SCRAP:1:1:12"
+bossbar:
+  enabled: true
+  # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+  color: RED
+  # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+  style: NOTCHED_10
+  radius: 40
 
-# Tiradas extra de premio para quien más golpeó.
+# ----- Premios -----
+# Los items se eligen dentro del juego: /meteor loot
+loot-picks: 3
 top-bonus-rolls: 1
 # Comandos de consola para quien más golpeó. {player}
 top-commands: []
+
+# "sonido volumen tono"
+sounds:
+  incoming: "entity.ender_dragon.growl 0.5 0.6"
+  impact: "entity.generic.explode 4 0.6"
+  hit: "block.ancient_debris.break 1 0.9"
+  broken: "ui.toast.challenge_complete 2 1"
+
+particles:
+  warning: FLAME
+  trail: FLAME
+  smoke: LARGE_SMOKE
+  impact: EXPLOSION_EMITTER
+  idle: LAVA
+  hit: CRIT
+  broken: TOTEM_OF_UNDYING
+
+menus:
+  loot-title: "&#FF8C42&lPremios del meteorito"
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  help:
+    material: BOOK
+    name: "&#FFD166&lCómo se usa"
+    lore:
+      - "&7Shift + clic en tu inventario: &fañadir"
+      - "&7Con un item en el cursor, clic: &fponerlo"
+      - "&7Clic izquierdo / derecho: &f+1 / -1"
+      - "&7Shift + clic en el menú: &fquitar"
+      - "&7Se guarda solo. No pierdes tus items."
 
 messages:
   prefix: "&#FF8C42&l☄ Meteorito &8» &r"
@@ -45,6 +93,7 @@ messages:
   expired: "&#B0B0B0El meteorito se desintegró."
   bossbar: "&#FF8C42&lNúcleo del meteorito &#FFFFFF{health}/{max}"
   where: "&#FFD166El meteorito está en &#FFFFFF{x} {y} {z}&#FFD166."
+  next: "&#FFD166Próximo meteorito en &#FFFFFF{time}&#FFD166."
   none: "&#B0B0B0No hay ningún meteorito."
   running: "&#FF5A5F✖ Ya hay un meteorito en curso."
   stopped: "&#B0B0B0Meteorito cancelado."

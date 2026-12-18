@@ -8,7 +8,7 @@ description: Cae un meteorito y entre todos rompen su nucleo. No toca ningun blo
 commands:
   meteor:
     description: Evento del meteorito
-    usage: /meteor [start | aqui | stop | where | reload]
+    usage: /meteor [start | aqui | stop | where | loot | reload]
     aliases: [meteorito]
 
 permissions:
