@@ -3,7 +3,7 @@ package net.nightfox.nightrecap;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.attribute.Attribute;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
@@ -27,6 +27,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -42,21 +44,13 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
     private record Hit(UUID attacker, String source, String weapon, Material icon, double damage, long time) {
     }
 
-    private static final class Source {
-        UUID attacker;
-        String name;
-        String weapon;
-        Material icon;
-        double damage;
-        int hits;
-    }
-
-    private record Recap(String victim, List<Source> sources, double total, String killer, String weapon,
-                         double killerHealth, double distance) {
-    }
-
     private static final class Menu implements InventoryHolder {
         private Inventory inventory;
+        private UUID owner;
+        private String ownerName;
+        private int page;
+        /** true = lista de muertes, false = detalle de una. */
+        private boolean list;
 
         @Override
         public Inventory getInventory() {
@@ -65,13 +59,18 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
     }
 
     private final Map<UUID, Deque<Hit>> hits = new HashMap<>();
-    private final Map<UUID, Recap> recaps = new HashMap<>();
+    private History history;
     private Text text;
+    private Fx fx;
+    private Gui gui;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         text = new Text(this);
+        fx = new Fx(this);
+        gui = new Gui(this);
+        history = new History(this);
         getServer().getPluginManager().registerEvents(this, this);
     }
 
@@ -108,10 +107,10 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
             Entity damager = byEntity.getDamager();
             String projectile = null;
             if (damager instanceof Projectile shot && shot.getShooter() instanceof Entity shooter) {
-                projectile = shot.getType() == org.bukkit.entity.EntityType.TRIDENT ? "Tridente" : "Proyectil";
+                projectile = word(shot.getType() == org.bukkit.entity.EntityType.TRIDENT ? "trident" : "projectile");
                 damager = shooter;
             } else if (damager instanceof TNTPrimed tnt && tnt.getSource() != null) {
-                projectile = "TNT";
+                projectile = word("tnt");
                 damager = tnt.getSource();
             }
             if (damager instanceof Player player && !player.equals(victim)) {
@@ -119,7 +118,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
                 source = player.getName();
                 ItemStack hand = player.getInventory().getItemInMainHand();
                 if (hand.getType() == Material.AIR) {
-                    weapon = projectile != null ? projectile : "los puños";
+                    weapon = projectile != null ? projectile : word("fists");
                     icon = Material.PLAYER_HEAD;
                 } else {
                     weapon = itemName(hand);
@@ -127,7 +126,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
                 }
             } else if (damager instanceof LivingEntity mob && !(damager instanceof Player)) {
                 source = Text.clean(mob.getName());
-                weapon = projectile != null ? projectile : "ataque";
+                weapon = projectile != null ? projectile : word("attack");
                 icon = Material.ZOMBIE_HEAD;
             }
         }
@@ -150,19 +149,19 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getPlayer();
         Deque<Hit> list = hits.remove(victim.getUniqueId());
-        if (event.isCancelled() || list == null || list.isEmpty()) {
+        if (event.isCancelled() || disabled(victim)) {
             return;
+        }
+        if (list == null) {
+            list = new ArrayDeque<>();
         }
         prune(list, System.currentTimeMillis());
-        if (list.isEmpty()) {
-            return;
-        }
 
-        Map<String, Source> grouped = new LinkedHashMap<>();
+        Map<String, History.Source> grouped = new LinkedHashMap<>();
         double total = 0;
         for (Hit hit : list) {
             String key = hit.attacker() != null ? hit.attacker().toString() : hit.source();
-            Source s = grouped.computeIfAbsent(key, k -> new Source());
+            History.Source s = grouped.computeIfAbsent(key, k -> new History.Source());
             s.attacker = hit.attacker();
             s.name = hit.source();
             s.weapon = hit.weapon();
@@ -171,17 +170,17 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
             s.hits++;
             total += hit.damage();
         }
-        List<Source> sources = new ArrayList<>(grouped.values());
+        List<History.Source> sources = new ArrayList<>(grouped.values());
         sources.sort((a, b) -> Double.compare(b.damage, a.damage));
 
         Player killer = victim.getKiller();
         Hit last = list.peekLast();
-        String killerName = killer != null ? killer.getName() : last.source();
-        String weapon = last.weapon();
+        String killerName = killer != null ? killer.getName() : last != null ? last.source() : word("unknown");
+        String weapon = last != null ? last.weapon() : "-";
         double health = 0;
         double distance = -1;
         if (killer != null) {
-            Source s = grouped.get(killer.getUniqueId().toString());
+            History.Source s = grouped.get(killer.getUniqueId().toString());
             if (s != null) {
                 weapon = s.weapon;
             }
@@ -190,16 +189,21 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
                 distance = killer.getLocation().distance(victim.getLocation());
             }
         }
-        Recap recap = new Recap(victim.getName(), sources, total, killerName, weapon, health, distance);
-        recaps.put(victim.getUniqueId(), recap);
-        sendSummary(victim, recap, killer != null);
-        sendAssists(victim, killer, recap);
+        History.Death death = new History.Death(System.currentTimeMillis(), sources, total, killerName,
+                killer == null ? null : killer.getUniqueId(), weapon, health, distance, victim.getWorld().getName(),
+                victim.getLocation().getBlockX(), victim.getLocation().getBlockY(), victim.getLocation().getBlockZ());
+        history.add(victim.getUniqueId(), death);
+        fx.play(victim, "sounds.death");
+        if (getConfig().getBoolean("summary.enabled")) {
+            sendSummary(victim, death, killer != null);
+        }
+        sendAssists(victim, killer, death);
     }
 
-    private void sendSummary(Player victim, Recap recap, boolean byPlayer) {
+    private void sendSummary(Player victim, History.Death recap, boolean byPlayer) {
         text.send(victim, byPlayer ? "summary-killer" : "summary-other",
                 "killer", recap.killer(), "weapon", recap.weapon(), "health", hearts(recap.killerHealth()));
-        recap.sources().stream().limit(3).forEach(s -> {
+        recap.sources().stream().limit(Math.max(0, getConfig().getInt("summary.lines"))).forEach(s -> {
             String line = text.raw("summary-line", "source", s.name, "damage", hearts(s.damage),
                     "percent", percent(s.damage, recap.total()), "hits", s.hits);
             victim.sendMessage(Text.of(line));
@@ -207,12 +211,12 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         victim.sendMessage(Text.of(text.raw("summary-button")).clickEvent(ClickEvent.runCommand("/recap")));
     }
 
-    private void sendAssists(Player victim, Player killer, Recap recap) {
+    private void sendAssists(Player victim, Player killer, History.Death recap) {
         int min = getConfig().getInt("assist-percent", 25);
         if (min <= 0) {
             return;
         }
-        for (Source s : recap.sources()) {
+        for (History.Source s : recap.sources()) {
             if (s.attacker == null || (killer != null && s.attacker.equals(killer.getUniqueId()))) {
                 continue;
             }
@@ -224,64 +228,132 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Menú ----------
+    // ---------- Menús ----------
 
-    private void open(Player viewer, Recap recap) {
+    private static final int PAGE = 45;
+
+    private Menu menu(UUID owner, String ownerName, int page, boolean list, int size) {
         Menu menu = new Menu();
-        menu.inventory = Bukkit.createInventory(menu, 27, Text.of(getConfig().getString("menu-title", "Recap")));
+        menu.owner = owner;
+        menu.ownerName = ownerName;
+        menu.page = page;
+        menu.list = list;
+        menu.inventory = Bukkit.createInventory(menu, size, Text.of(getConfig().getString("menu-title", "Recap")));
+        return menu;
+    }
 
-        ItemStack filler = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
+    private void openList(Player viewer, UUID owner, String ownerName, int page) {
+        List<History.Death> deaths = history.of(owner);
+        int pages = Math.max(1, (deaths.size() + PAGE - 1) / PAGE);
+        page = Math.max(0, Math.min(page, pages - 1));
+        Menu menu = menu(owner, ownerName, page, true, 54);
+        SimpleDateFormat date = dateFormat();
+        for (int i = 0; i < PAGE && page * PAGE + i < deaths.size(); i++) {
+            int index = page * PAGE + i;
+            History.Death d = deaths.get(index);
+            menu.inventory.setItem(i, head(d.killerId(), gui.item("menus.death", "number", deaths.size() - index,
+                    "killer", d.killer(), "date", date.format(new Date(d.time())), "weapon", d.weapon(),
+                    "damage", hearts(d.total()), "x", d.x(), "y", d.y(), "z", d.z(), "world", d.world())));
+        }
+        ItemStack filler = gui.item("menus.filler");
+        for (int i = PAGE; i < 54; i++) {
+            menu.inventory.setItem(i, filler);
+        }
+        if (page > 0) {
+            menu.inventory.setItem(45, gui.item("menus.previous"));
+        }
+        menu.inventory.setItem(49, gui.item("menus.info", "player", ownerName, "total", deaths.size(),
+                "page", page + 1, "pages", pages));
+        if (page < pages - 1) {
+            menu.inventory.setItem(53, gui.item("menus.next"));
+        }
+        viewer.openInventory(menu.inventory);
+        fx.play(viewer, "sounds.menu");
+    }
+
+    private SimpleDateFormat dateFormat() {
+        try {
+            return new SimpleDateFormat(getConfig().getString("date-format", "dd/MM HH:mm"));
+        } catch (IllegalArgumentException e) {
+            return new SimpleDateFormat("dd/MM HH:mm");
+        }
+    }
+
+    private void openDetail(Player viewer, UUID owner, String ownerName, int page, History.Death recap) {
+        Menu menu = menu(owner, ownerName, page, false, 27);
+        ItemStack filler = gui.item("menus.filler");
         for (int i = 0; i < 27; i++) {
             menu.inventory.setItem(i, filler);
         }
-
-        List<String> info = new ArrayList<>();
-        info.add("&7Te remató: &#FF6B6B" + recap.killer());
-        info.add("&7Con: &#FFD166" + recap.weapon());
-        info.add("&7Daño recibido: &#FF6B6B" + hearts(recap.total()) + " ❤");
-        if (recap.distance() >= 0) {
-            info.add("&7Distancia: &f" + String.format(Locale.US, "%.1f", recap.distance()) + " bloques");
-            info.add("&7Vida del rival: &#FF6B6B" + hearts(recap.killerHealth()) + " ❤");
-        }
-        menu.inventory.setItem(4, item(Material.SKELETON_SKULL, "&#8A5CF6&lTu muerte", info));
+        String path = recap.distance() >= 0 ? "menus.summary-player" : "menus.summary-other";
+        menu.inventory.setItem(4, gui.item(path, "killer", recap.killer(), "weapon", recap.weapon(),
+                "damage", hearts(recap.total()), "x", recap.x(), "y", recap.y(), "z", recap.z(),
+                "distance", String.format(Locale.US, "%.1f", recap.distance()),
+                "health", hearts(recap.killerHealth())));
 
         int slot = 10;
-        for (Source s : recap.sources()) {
+        for (History.Source s : recap.sources()) {
             if (slot > 16) {
                 break;
             }
-            List<String> lore = List.of(
-                    "&7Arma: &#FFD166" + s.weapon,
-                    "&7Daño: &#FF6B6B" + hearts(s.damage) + " ❤",
-                    "&7Golpes: &f" + s.hits,
-                    "&7Parte del total: &#7CFC9A" + percent(s.damage, recap.total()) + "%",
-                    bar(s.damage, recap.total()));
-            Material icon = s.attacker != null ? Material.PLAYER_HEAD : s.icon;
-            ItemStack stack = item(icon, "&#FFFFFF&l" + s.name, lore);
-            if (s.attacker != null && stack.getItemMeta() instanceof SkullMeta skull) {
-                skull.setOwningPlayer(Bukkit.getOfflinePlayer(s.attacker));
-                stack.setItemMeta(skull);
+            ItemStack button = gui.item("menus.source", "source", s.name, "weapon", s.weapon,
+                    "damage", hearts(s.damage), "hits", s.hits, "percent", percent(s.damage, recap.total()),
+                    "bar", bar(s.damage, recap.total()));
+            if (s.attacker == null) {
+                button = button.withType(s.icon.isItem() ? s.icon : Material.BARRIER);
             }
-            menu.inventory.setItem(slot++, stack);
+            menu.inventory.setItem(slot++, head(s.attacker, button));
         }
+        menu.inventory.setItem(22, gui.item("menus.back"));
         viewer.openInventory(menu.inventory);
     }
 
-    private static ItemStack item(Material material, String name, List<String> lore) {
-        ItemStack stack = new ItemStack(material.isItem() ? material : Material.PAPER);
-        ItemMeta meta = stack.getItemMeta();
-        meta.displayName(Text.of(name));
-        meta.lore(lore.stream().map(Text::of).toList());
-        meta.addItemFlags(org.bukkit.inventory.ItemFlag.values());
-        stack.setItemMeta(meta);
+    /** Si hay uuid, el botón pasa a ser la cabeza de ese jugador. */
+    private static ItemStack head(UUID player, ItemStack button) {
+        if (player == null) {
+            return button;
+        }
+        ItemStack stack = button.withType(Material.PLAYER_HEAD);
+        if (stack.getItemMeta() instanceof SkullMeta skull) {
+            skull.setOwningPlayer(Bukkit.getOfflinePlayer(player));
+            stack.setItemMeta(skull);
+        }
         return stack;
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof Menu) {
-            event.setCancelled(true);
+        if (!(event.getView().getTopInventory().getHolder() instanceof Menu menu)) {
+            return;
         }
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player viewer)) {
+            return;
+        }
+        int slot = event.getRawSlot();
+        // Se abre en el siguiente tick: no se puede cambiar de inventario dentro del clic.
+        if (!menu.list) {
+            if (slot == 22) {
+                later(() -> openList(viewer, menu.owner, menu.ownerName, menu.page));
+            }
+            return;
+        }
+        if (slot == 45 && menu.page > 0) {
+            later(() -> openList(viewer, menu.owner, menu.ownerName, menu.page - 1));
+        } else if (slot == 53) {
+            later(() -> openList(viewer, menu.owner, menu.ownerName, menu.page + 1));
+        } else if (slot >= 0 && slot < PAGE) {
+            List<History.Death> deaths = history.of(menu.owner);
+            int index = menu.page * PAGE + slot;
+            if (index < deaths.size()) {
+                History.Death death = deaths.get(index);
+                later(() -> openDetail(viewer, menu.owner, menu.ownerName, menu.page, death));
+            }
+        }
+    }
+
+    private void later(Runnable action) {
+        Bukkit.getScheduler().runTask(this, action);
     }
 
     @EventHandler
@@ -294,6 +366,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         hits.remove(event.getPlayer().getUniqueId());
+        history.forget(event.getPlayer().getUniqueId());
     }
 
     // ---------- Comando ----------
@@ -314,23 +387,25 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
             return true;
         }
         UUID target = player.getUniqueId();
+        String name = player.getName();
         if (args.length == 1 && !args[0].equalsIgnoreCase(player.getName())) {
             if (!sender.hasPermission("nightrecap.others")) {
                 text.send(sender, "no-permission");
                 return true;
             }
-            Player other = Bukkit.getPlayerExact(args[0]);
+            OfflinePlayer other = Bukkit.getPlayerExact(args[0]) != null
+                    ? Bukkit.getPlayerExact(args[0]) : Bukkit.getOfflinePlayerIfCached(args[0]);
             target = other == null ? null : other.getUniqueId();
+            name = args[0];
         } else if (!sender.hasPermission("nightrecap.use")) {
             text.send(sender, "no-permission");
             return true;
         }
-        Recap recap = target == null ? null : recaps.get(target);
-        if (recap == null) {
+        if (target == null || history.of(target).isEmpty()) {
             text.send(sender, "none");
             return true;
         }
-        open(player, recap);
+        openList(player, target, name, 0);
         return true;
     }
 
@@ -359,29 +434,21 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         return total <= 0 ? 0 : (int) Math.round(part * 100.0 / total);
     }
 
-    private static String bar(double part, double total) {
+    private String bar(double part, double total) {
         int filled = Math.max(0, Math.min(20, percent(part, total) / 5));
-        return "&#FF6B6B" + "|".repeat(filled) + "&8" + "|".repeat(20 - filled);
+        String symbol = getConfig().getString("bar.symbol", "|");
+        return getConfig().getString("bar.full-color", "&c") + symbol.repeat(filled)
+                + getConfig().getString("bar.empty-color", "&8") + symbol.repeat(20 - filled);
     }
 
-    private static String causeName(EntityDamageEvent.DamageCause cause) {
-        return switch (cause) {
-            case FALL -> "Caída";
-            case FIRE, FIRE_TICK, CAMPFIRE -> "Fuego";
-            case LAVA -> "Lava";
-            case VOID -> "El vacío";
-            case DROWNING -> "Ahogo";
-            case BLOCK_EXPLOSION, ENTITY_EXPLOSION -> "Explosión";
-            case MAGIC -> "Magia";
-            case POISON -> "Veneno";
-            case WITHER -> "Wither";
-            case STARVATION -> "Hambre";
-            case SUFFOCATION -> "Asfixia";
-            case LIGHTNING -> "Rayo";
-            case FREEZE -> "Congelación";
-            case THORNS -> "Espinas";
-            default -> "Daño";
-        };
+    private String word(String key) {
+        String value = getConfig().getString("words." + key);
+        return value == null ? key : value;
+    }
+
+    private String causeName(EntityDamageEvent.DamageCause cause) {
+        String value = getConfig().getString("causes." + cause.name());
+        return value == null ? word("damage") : value;
     }
 
     private static Material causeIcon(EntityDamageEvent.DamageCause cause) {
