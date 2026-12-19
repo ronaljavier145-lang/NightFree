@@ -1,41 +1,31 @@
-# NightNemesis - rivalidades y venganzas.
-# Colores: & o &#RRGGBB
+# config
 
-# Bajas seguidas sobre la misma persona para convertirte en su némesis.
 kills-to-nemesis: 3
 
-# Anti-trampa: segundos mínimos entre dos bajas contadas sobre la misma persona.
 seconds-between-kills: 10
 
-# Anti-trampa: no contar bajas entre cuentas con la misma IP.
-# Ponlo en true en tu servidor real (false para poder probar con dos cuentas en una PC).
 ignore-same-ip: false
 
-# Efectos al cumplir una venganza. Formato: EFECTO:segundos:nivel
+# efectos
 revenge-effects:
   - "speed:10:1"
   - "strength:6:1"
 
-# Comandos de consola. {player} = quien gana, {victim} = quien pierde.
+# comandos
 revenge-commands: []
 nemesis-commands: []
 
 disabled-worlds: []
 
-# ----- Premio por matar a tu némesis (cuando te iba ganando) -----
-# Los items se eligen en el juego con /nemesis rewards
+# premios
 revenge-reward:
   enabled: true
-  # true: se recoge con /nemesis claim. false: se entrega al momento.
   claim: true
-  # Anti-trampa: minutos antes de volver a ganar premio contra la misma persona.
   cooldown-minutes: 30
 
-# ----- Chat entre némesis -----
+# chat
 chat:
-  # Frases automáticas que "dice" el ganador. Se elige una al azar.
   phrases-enabled: true
-  # true: las ve todo el servidor. false: solo los dos.
   phrases-public: false
   phrase-format: "&8[&#FF4D6D⚔&8] &#FF4D6D{player} &8» &#FFFFFF{message}"
   nemesis-phrases:
@@ -47,7 +37,6 @@ chat:
   revenge-phrases:
     - "¿Quién manda ahora, {victim}?"
     - "Te la debía, {victim}."
-  # /nemesis msg <texto>: hablarle a tu némesis.
   msg-enabled: true
   msg-cooldown-seconds: 30
   msg-format: "&8[&#FF4D6D⚔&8] &#FF4D6D{player} &8→ &#FFD166{victim}&8: &#FFFFFF{message}"
@@ -80,17 +69,16 @@ menus:
       - "&7Shift + clic en el menú: &fquitar"
       - "&7Se guarda solo. No pierdes tus items."
 
-# Cuántas líneas muestran /nemesis y /nemesis top.
 list-size: 15
 top-size: 10
 
-# "sonido volumen tono". Vacío = sin sonido.
+# sonidos
 sounds:
   nemesis: "entity.wither.spawn 0.4 1.4"
   revenge: "ui.toast.challenge_complete 1 1"
   claim: "entity.player.levelup 1 1.5"
 
-# Los mensajes y títulos vacíos ("") no se muestran.
+# mensajes
 
 messages:
   prefix: "&#FF4D6D&l⚔ Némesis &8» &r"
