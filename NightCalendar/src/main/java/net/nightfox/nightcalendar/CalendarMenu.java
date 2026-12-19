@@ -16,11 +16,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 
-/**
- * El menú del calendario. Filas 2 a 5 = los días del mes (casilla 9 = día 1).
- * Las casillas de abajo: 45 mes anterior, 49 premio del mes completo, 53 mes siguiente.
- * Si cambias estos números, cambia también el dibujo del pack (NightCalendar/pack-tools/GenPack.java).
- */
 final class CalendarMenu implements Listener {
 
     private static final int INFO = 4;
@@ -31,9 +26,7 @@ final class CalendarMenu implements Listener {
 
     private static final class Holder implements InventoryHolder {
         private Inventory inventory;
-        /** 0 = este mes, 1 = el que viene... (solo se miran, no se reclaman). */
         private int offset;
-        /** true si este jugador ve los fondos del resource pack. */
         private boolean fancy;
 
         @Override
@@ -68,7 +61,6 @@ final class CalendarMenu implements Listener {
         pack.ensure(player, fancy -> show(player, fancy, 0));
     }
 
-    /** Abre el menú del mes (0 = este mes, 1 = el que viene...). Cada mes tiene su propio fondo. */
     private void show(Player player, boolean fancy, int offset) {
         Holder holder = new Holder();
         holder.fancy = fancy;
@@ -79,7 +71,6 @@ final class CalendarMenu implements Listener {
         draw(holder, player);
         player.openInventory(holder.inventory);
     }
-    /** true si hoy hay un premio sin reclamar. */
     boolean hasReady(Player player) {
         LocalDate now = today.date();
         return !claims.isClaimed(player.getUniqueId(), YearMonth.from(now), now.getDayOfMonth());
@@ -143,12 +134,10 @@ final class CalendarMenu implements Listener {
         }
     }
 
-    /** Nombre del premio con {day} y los %placeholders% ya cambiados. */
     private static String name(Player player, Reward reward, int day) {
         return Papi.parse(player, Text.fill(reward.name(), "day", day));
     }
 
-    /** Añade debajo del premio el extra VIP (si existe) para que todos vean qué hay. */
     private java.util.List<String> withVip(Player player, java.util.List<String> base, YearMonth month, int day) {
         String header = plugin.getConfig().getString("vip-header", "&6★ Extra VIP:");
         Reward vip = rewards.vip(month.getMonth(), day);
@@ -169,7 +158,6 @@ final class CalendarMenu implements Listener {
         return reward.lore().stream().map(line -> Papi.parse(player, line)).toList();
     }
 
-    /** {left} = días que faltan para que se abra ese día. */
     private Object[] withDays(Object[] base, int day, int now, int offset) {
         Object[] out = java.util.Arrays.copyOf(base, base.length + 2);
         out[base.length] = "left";
@@ -195,7 +183,6 @@ final class CalendarMenu implements Listener {
         }
     }
 
-    /** Reclama el premio de hoy sin abrir el menú (/calendario reclamar). */
     void claimToday(Player player) {
         LocalDate now = today.date();
         YearMonth month = YearMonth.from(now);
@@ -207,7 +194,6 @@ final class CalendarMenu implements Listener {
         claimReady(player, month, day);
     }
 
-    /** Entrega el premio del día (más VIP y racha). Si no caben los items, no se marca nada. */
     private void claimReady(Player player, YearMonth month, int day) {
         String monthName = Rewards.monthName(plugin, month.getMonth());
         Reward reward = rewards.day(month, day);
@@ -218,7 +204,6 @@ final class CalendarMenu implements Listener {
             text.send(player, "inventory-full");
             return;
         }
-        // Primero se anota y luego se entrega: así no se puede reclamar dos veces.
         claims.claim(player.getUniqueId(), month, day);
         claims.recordBest(player.getUniqueId(), streak);
         rewards.give(player, reward, month, day);
@@ -271,7 +256,6 @@ final class CalendarMenu implements Listener {
         if (!(event.getView().getTopInventory().getHolder() instanceof Holder holder)) {
             return;
         }
-        // Aquí no se puede meter ni mover nada a mano.
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
@@ -287,7 +271,6 @@ final class CalendarMenu implements Listener {
         } else if (slot == BONUS) {
             claimBonus(holder, player);
         } else if (slot == PREVIOUS && holder.offset > 0) {
-            // Se vuelve a abrir para cambiar al fondo del otro mes.
             show(player, holder.fancy, holder.offset - 1);
             return;
         } else if (slot == NEXT) {

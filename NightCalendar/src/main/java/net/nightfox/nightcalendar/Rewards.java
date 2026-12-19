@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Lee los premios de config.yml y se los entrega al jugador. */
 final class Rewards {
 
     private final JavaPlugin plugin;
@@ -29,11 +28,6 @@ final class Rewards {
         return plugin.getConfig().getConfigurationSection(path);
     }
 
-    /**
-     * Premio de un día. Orden: lo editado en el juego para ese día, el config.yml para ese día,
-     * el premio por defecto editado en el juego y por último "default-reward" del config.yml.
-     * month null = solo el premio por defecto.
-     */
     Reward day(Month month, int day) {
         ConfigurationSection section = null;
         if (month != null) {
@@ -55,7 +49,6 @@ final class Rewards {
         return day(month.getMonth(), day);
     }
 
-    /** Premio por reclamar todos los días del mes. null si ese mes no tiene. */
     Reward bonus(Month month) {
         ConfigurationSection section = null;
         if (month != null) {
@@ -77,7 +70,6 @@ final class Rewards {
         return bonus(month.getMonth());
     }
 
-    /** Extra VIP de un día. null si no hay ninguno (ni del día ni por defecto). */
     Reward vip(Month month, int day) {
         ConfigurationSection section = null;
         if (month != null) {
@@ -95,7 +87,6 @@ final class Rewards {
         return section == null ? null : parse(section, day);
     }
 
-    /** Premio por llegar a una racha de n días. null si ese número no tiene premio. */
     Reward streak(int days) {
         ConfigurationSection section = store.section(null, "streak" + days);
         if (section == null) {
@@ -109,7 +100,6 @@ final class Rewards {
         return list.isEmpty() ? List.of(3, 7, 14, 30) : list;
     }
 
-    /** true si ese día (o el premio del mes) tiene un premio propio y no usa el de por defecto. */
     boolean customized(Month month, String key) {
         return store.has(month, key) || config("rewards." + month.name() + "." + key) != null;
     }
@@ -138,7 +128,6 @@ final class Rewards {
                 section.getStringList("commands"), custom);
     }
 
-    /** "DIAMOND 3" -> 3 diamantes. */
     private ItemStack stack(String line) {
         String[] parts = line.trim().split("\\s+");
         Material material = Gui.material(parts[0], null);
@@ -157,7 +146,6 @@ final class Rewards {
         return new ItemStack(material, amount);
     }
 
-    /** Líneas automáticas para la descripción cuando el premio no trae "lore". */
     private List<String> describe(List<ItemStack> items) {
         String format = plugin.getConfig().getString("item-line", "&8• &f{amount}x &7{item}");
         List<String> lines = new ArrayList<>();
@@ -179,7 +167,6 @@ final class Rewards {
         return out.toString();
     }
 
-    /** true si todos los items caben en el inventario del jugador. */
     boolean fits(Player player, Reward... list) {
         Inventory copy = Bukkit.createInventory(null, 36);
         ItemStack[] storage = player.getInventory().getStorageContents();
@@ -201,12 +188,6 @@ final class Rewards {
         return true;
     }
 
-    /**
-     * Entrega items y comandos. Antes hay que comprobar fits().
-     * Los comandos aceptan {player} {uuid} {day} {month} {year} y los %placeholders% de PlaceholderAPI.
-     * Sin prefijo se ejecutan desde la consola; [player] los ejecuta como el jugador,
-     * [message] le manda un mensaje y [broadcast] lo manda a todos.
-     */
     void give(Player player, Reward reward, YearMonth month, int day) {
         for (ItemStack stack : reward.items()) {
             player.getInventory().addItem(stack.clone());

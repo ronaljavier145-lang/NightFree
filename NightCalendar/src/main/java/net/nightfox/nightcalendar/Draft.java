@@ -6,13 +6,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Un premio mientras se edita dentro del juego. Nada se guarda hasta pulsar "Guardar". */
 final class Draft {
 
-    /** null = se usa el primer item como icono. */
     Material icon;
     String name;
-    /** Vacía = la descripción se arma sola con los items. */
     final List<String> lore = new ArrayList<>();
     final List<ItemStack> items = new ArrayList<>();
     final List<String> commands = new ArrayList<>();

@@ -29,7 +29,6 @@ public final class NightCalendarPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        // Copia del resource pack para quien quiera alojarlo en su propio servidor web.
         if (!new File(getDataFolder(), PACK_FILE).exists()) {
             saveResource(PACK_FILE, false);
         }

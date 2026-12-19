@@ -11,10 +11,6 @@ import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Premios editados dentro del juego. Se guardan en rewards.yml y tienen prioridad sobre config.yml,
- * así el config.yml (con sus comentarios) no se toca nunca.
- */
 final class RewardStore {
 
     private final JavaPlugin plugin;
@@ -31,7 +27,6 @@ final class RewardStore {
         data = YamlConfiguration.loadConfiguration(file);
     }
 
-    /** month null = premio por defecto. key = "1".."31", "bonus" (mes) o "day"/"bonus" (por defecto). */
     private static String path(Month month, String key) {
         return month == null ? "default." + key : "rewards." + month.name() + "." + key;
     }

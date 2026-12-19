@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Guarda en data.yml qué días reclamó cada jugador. Se escribe al momento (no se pueden duplicar premios). */
 final class Claims {
 
     private final JavaPlugin plugin;
@@ -52,10 +51,6 @@ final class Claims {
         save();
     }
 
-    /**
-     * Días seguidos reclamados que terminan hoy (o ayer, si hoy todavía no se reclamó).
-     * Cruza de un mes a otro.
-     */
     int streak(UUID id, java.time.LocalDate today) {
         java.time.LocalDate day = today;
         if (!isClaimed(id, YearMonth.from(day), day.getDayOfMonth())) {
@@ -69,7 +64,6 @@ final class Claims {
         return count;
     }
 
-    /** Guarda la racha más larga que ha tenido el jugador. */
     void recordBest(UUID id, int streak) {
         if (streak > stored(id)) {
             data.set("players." + id + ".best", streak);
@@ -77,7 +71,6 @@ final class Claims {
         }
     }
 
-    /** La mejor racha: la guardada o la que lleva ahora, la que sea mayor. */
     int best(UUID id, java.time.LocalDate today) {
         return Math.max(stored(id), streak(id, today));
     }
@@ -86,7 +79,6 @@ final class Claims {
         return data.getInt("players." + id + ".best", 0);
     }
 
-    /** Todos los días que reclamó en su vida (todos los meses). */
     int total(UUID id) {
         org.bukkit.configuration.ConfigurationSection player = data.getConfigurationSection("players." + id);
         int sum = 0;
@@ -98,7 +90,6 @@ final class Claims {
         return sum;
     }
 
-    /** Los mejores jugadores: por racha más larga (byStreak) o por días reclamados en total. */
     List<java.util.Map.Entry<UUID, Integer>> top(boolean byStreak, int limit, java.time.LocalDate today) {
         List<java.util.Map.Entry<UUID, Integer>> list = new ArrayList<>();
         org.bukkit.configuration.ConfigurationSection players = data.getConfigurationSection("players");
@@ -111,7 +102,6 @@ final class Claims {
                         list.add(java.util.Map.entry(id, value));
                     }
                 } catch (IllegalArgumentException ignored) {
-                    // clave que no es un jugador
                 }
             }
         }

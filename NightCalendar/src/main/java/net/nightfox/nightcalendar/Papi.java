@@ -3,10 +3,6 @@ package net.nightfox.nightcalendar;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-/**
- * PlaceholderAPI es opcional: si el servidor lo tiene, los %placeholders% se cambian por su valor;
- * si no, el texto queda igual. Las clases de PlaceholderAPI solo se cargan si está instalado.
- */
 final class Papi {
 
     private Papi() {
@@ -25,7 +21,6 @@ final class Papi {
 
     private static Object expansion;
 
-    /** Registra los %nightcalendar_...% si PlaceholderAPI está instalado. */
     static void register(org.bukkit.plugin.java.JavaPlugin plugin, Today today, Claims claims) {
         if (available()) {
             expansion = Hook.register(plugin, today, claims);
@@ -39,7 +34,6 @@ final class Papi {
         }
     }
 
-    /** Separada para que Java no cargue PlaceholderAPI hasta que haga falta. */
     private static final class Hook {
         static Object register(org.bukkit.plugin.java.JavaPlugin plugin, Today today, Claims claims) {
             CalendarExpansion created = new CalendarExpansion(plugin, today, claims);

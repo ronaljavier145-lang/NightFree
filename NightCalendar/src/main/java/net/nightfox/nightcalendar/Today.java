@@ -6,7 +6,6 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-/** Qué día es hoy, en la zona horaria de config.yml ("auto" = la del servidor). */
 final class Today {
 
     private final JavaPlugin plugin;

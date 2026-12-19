@@ -28,14 +28,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Editor de premios dentro del juego: /calendario editar.
- * Meses -> días -> pantalla del premio (items arriba, botones abajo).
- * Lo que se guarda va a rewards.yml; el config.yml no se toca.
- */
 final class RewardEditor implements Listener {
 
-    // Pantalla del premio: items en las casillas 0-26, botones en las de abajo.
     private static final int ITEM_SLOTS = 27;
     private static final int B_NAME = 37;
     private static final int B_ICON = 38;
@@ -69,15 +63,11 @@ final class RewardEditor implements Listener {
         }
     }
 
-    /** Lo que está editando un admin ahora mismo. */
     private static final class Session {
         private final Month month;
-        /** "1".."31", "bonus" (premio del mes) o "day" (por defecto, month = null). */
         private final String key;
         private final Draft draft;
-        /** Qué se espera que escriba en el chat: name, icon, lore, command. null = nada. */
         private volatile String awaiting;
-        /** true mientras el menú se cierra solo para pedir un texto: no se devuelven los items. */
         private boolean switching;
 
         private Session(Month month, String key, Draft draft) {
@@ -98,7 +88,7 @@ final class RewardEditor implements Listener {
         this.store = store;
     }
 
-    // ------------------------------------------------------------------ pantallas
+    // pantallas
 
     void open(Player player) {
         Screen screen = new Screen(Kind.MONTHS, null);
@@ -208,7 +198,6 @@ final class RewardEditor implements Listener {
                 : session.key.startsWith("vip") ? "VIP del día " + session.key.substring(4) : "día " + session.key);
     }
 
-    /** Dibuja la pantalla del premio con lo que hay en el borrador. */
     private void render(Player player, Session session) {
         Screen screen = new Screen(Kind.EDIT, session.month);
         screen.inventory = Bukkit.createInventory(screen, 54, Text.of("&8Premio · " + title(session)));
@@ -259,7 +248,6 @@ final class RewardEditor implements Listener {
         inv.setItem(B_SAVE, named(Material.LIME_DYE, "&a&lGuardar", "&7Guarda este premio."));
         inv.setItem(B_RESET, named(Material.TNT, "&cQuitar el premio propio",
                 "&7Vuelve al premio por defecto.", "", "&eClic para quitarlo"));
-        // Si ya hay otro editor abierto, el cierre de ese no debe devolver los items.
         if (player.getOpenInventory().getTopInventory().getHolder() instanceof Screen open && open.kind == Kind.EDIT) {
             session.switching = true;
         }
@@ -276,7 +264,7 @@ final class RewardEditor implements Listener {
         return stack;
     }
 
-    // ------------------------------------------------------------------ clics
+    // clics
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
@@ -306,7 +294,6 @@ final class RewardEditor implements Listener {
             event.setCancelled(true);
             return;
         }
-        // Nada se mueve de verdad: los items del editor son copias. Así nunca ganas ni pierdes items.
         event.setCancelled(true);
         Inventory top = event.getView().getTopInventory();
         if (raw >= 54) {
@@ -321,7 +308,6 @@ final class RewardEditor implements Listener {
         }
     }
 
-    /** Copia un item de tu inventario a la primera casilla libre del premio. */
     private void addCopy(Player player, Inventory top, ItemStack source) {
         for (int i = 0; i < ITEM_SLOTS; i++) {
             ItemStack here = top.getItem(i);
@@ -333,7 +319,6 @@ final class RewardEditor implements Listener {
         player.sendMessage(Text.of("&c✘ &7No caben más items en el premio."));
     }
 
-    /** Clic: quitar. Clic derecho: +1. Shift + clic derecho: -1. */
     private void editItem(Inventory top, int slot, ClickType click) {
         ItemStack stack = top.getItem(slot);
         if (stack == null || stack.getType().isAir()) {
@@ -451,7 +436,6 @@ final class RewardEditor implements Listener {
         }
     }
 
-    /** Pasa lo que hay en las casillas de items al borrador. */
     private void sync(InventoryClickEvent event, Session session) {
         session.draft.items.clear();
         Inventory top = event.getView().getTopInventory();
@@ -473,7 +457,6 @@ final class RewardEditor implements Listener {
         leave(player, session);
     }
 
-    /** Cierra el editor del premio y vuelve a la lista. */
     private void leave(Player player, Session session) {
         Month month = session.month;
         boolean streak = session.key.startsWith("streak");
@@ -492,7 +475,7 @@ final class RewardEditor implements Listener {
         });
     }
 
-    // ------------------------------------------------------------------ chat
+    // chat
 
     private void ask(Player player, Session session, String what, String message) {
         session.awaiting = what;
@@ -543,7 +526,7 @@ final class RewardEditor implements Listener {
         }
     }
 
-    // ------------------------------------------------------------------ cierre
+    // cierre
 
     @EventHandler
     public void onClose(InventoryCloseEvent event) {

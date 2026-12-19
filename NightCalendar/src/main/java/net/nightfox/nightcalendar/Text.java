@@ -10,7 +10,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
 
-/** Mensajes con colores (& y &#RRGGBB) leídos de config.yml. */
 final class Text {
 
     private static final LegacyComponentSerializer COLORS = LegacyComponentSerializer.builder()
@@ -30,12 +29,10 @@ final class Text {
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
-    /** Quita los códigos de color de textos escritos por jugadores (nombres de items). */
     static String clean(String text) {
         return text.replace("&", "").replace("§", "");
     }
 
-    /** pairs: clave, valor, clave, valor... */
     static String fill(String text, Object... pairs) {
         for (int i = 0; i + 1 < pairs.length; i += 2) {
             text = text.replace("{" + pairs[i] + "}", String.valueOf(pairs[i + 1]));
@@ -44,7 +41,6 @@ final class Text {
     }
 
     String raw(String key, Object... pairs) {
-        // Sin valor por defecto: así los mensajes nuevos salen aunque el config.yml sea antiguo.
         String value = plugin.getConfig().getString("messages." + key);
         return value == null ? "" : fill(value, pairs);
     }
@@ -59,7 +55,6 @@ final class Text {
         }
     }
 
-    /** Mensaje con clic: al tocarlo el jugador ejecuta el comando. hover = texto al pasar el mouse. */
     void sendClickable(CommandSender to, String key, String command, String hoverKey, Object... pairs) {
         if (raw(key).isEmpty()) {
             return;
@@ -81,4 +76,3 @@ final class Text {
                 Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(500))));
     }
 }
-

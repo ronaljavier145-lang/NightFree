@@ -22,10 +22,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/**
- * Manda el resource pack gratis del calendario SOLO cuando el jugador abre el menú,
- * y solo si no tiene ya otro pack puesto. Sin el pack el menú funciona igual, con el fondo normal.
- */
 final class PackManager implements Listener {
 
     private record Waiting(Consumer<Boolean> done, BukkitTask timeout) {
@@ -34,9 +30,7 @@ final class PackManager implements Listener {
     private final JavaPlugin plugin;
     private final Text text;
     private final UUID packId = UUID.nameUUIDFromBytes("nightcalendar-pack".getBytes(StandardCharsets.UTF_8));
-    /** Jugadores que tienen NUESTRO pack puesto. */
     private final Set<UUID> loaded = new HashSet<>();
-    /** Jugadores que ya tienen OTRO pack del servidor puesto (solo vemos los que manda el servidor). */
     private final Set<UUID> others = new HashSet<>();
     private final Map<UUID, Waiting> waiting = new HashMap<>();
 
@@ -50,7 +44,6 @@ final class PackManager implements Listener {
                 && !plugin.getConfig().getString("resource-pack.url", "").isBlank();
     }
 
-    /** SHA-1 en texto (40 letras/números) -> bytes. null si está vacío o mal escrito. */
     private byte[] hash() {
         String hex = plugin.getConfig().getString("resource-pack.sha1", "").trim();
         if (hex.length() != 40) {
@@ -68,7 +61,6 @@ final class PackManager implements Listener {
         return out;
     }
 
-    /** Manda el pack. Se agrega a los que ya tenga el jugador, no los quita. */
     void send(Player player) {
         if (!enabled()) {
             return;
@@ -78,12 +70,6 @@ final class PackManager implements Listener {
                 prompt.isBlank() ? null : Text.clean(prompt), plugin.getConfig().getBoolean("resource-pack.force", false));
     }
 
-    /**
-     * Decide si este jugador verá el fondo propio y avisa con done(true/false).
-     * - Ya tiene nuestro pack: true al momento.
-     * - Tiene otro pack (y skip-if-has-other está activo): false, no se le manda nada.
-     * - No tiene ninguno: se le manda y se espera a que lo cargue (o falle, o pasen los segundos de espera).
-     */
     void ensure(Player player, Consumer<Boolean> done) {
         String mode = plugin.getConfig().getString("menu.background", "auto").toLowerCase(Locale.ROOT);
         UUID id = player.getUniqueId();
@@ -116,10 +102,6 @@ final class PackManager implements Listener {
         }
     }
 
-    /**
-     * Título del menú: solo la letra del fondo de ese mes (E001 = enero ... E00C = diciembre; las define
-     * assets/nightcalendar/font/menu.json), sin sombra, para que no salga ningún texto encima.
-     */
     Component backgroundTitle(int month) {
         return Component.text("\uF808" + (char) (0xE000 + month), NamedTextColor.WHITE)
                 .font(Key.key("nightcalendar", "menu"))
