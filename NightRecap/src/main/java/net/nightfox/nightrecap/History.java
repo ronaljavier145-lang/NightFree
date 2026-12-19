@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Todas las muertes de cada jugador, guardadas en data/&lt;uuid&gt;.yml (la más nueva primero). */
 final class History {
 
     static final class Source {

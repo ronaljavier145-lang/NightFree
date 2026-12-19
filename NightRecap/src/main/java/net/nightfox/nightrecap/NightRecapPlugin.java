@@ -49,7 +49,6 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         private UUID owner;
         private String ownerName;
         private int page;
-        /** true = lista de muertes, false = detalle de una. */
         private boolean list;
 
         @Override
@@ -87,7 +86,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         return getConfig().getStringList("disabled-worlds").contains(p.getWorld().getName());
     }
 
-    // ---------- Registro del daño ----------
+    // registro del daño
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
@@ -143,7 +142,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Muerte ----------
+    // muerte
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent event) {
@@ -228,7 +227,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Menús ----------
+    // menús
 
     private static final int PAGE = 45;
 
@@ -308,7 +307,6 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         viewer.openInventory(menu.inventory);
     }
 
-    /** Si hay uuid, el botón pasa a ser la cabeza de ese jugador. */
     private static ItemStack head(UUID player, ItemStack button) {
         if (player == null) {
             return button;
@@ -331,7 +329,6 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
             return;
         }
         int slot = event.getRawSlot();
-        // Se abre en el siguiente tick: no se puede cambiar de inventario dentro del clic.
         if (!menu.list) {
             if (slot == 22) {
                 later(() -> openList(viewer, menu.owner, menu.ownerName, menu.page));
@@ -369,7 +366,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         history.forget(event.getPlayer().getUniqueId());
     }
 
-    // ---------- Comando ----------
+    // comando
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -409,7 +406,7 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
-    // ---------- Utilidades ----------
+    // utilidades
 
     private static String itemName(ItemStack stack) {
         ItemMeta meta = stack.getItemMeta();
@@ -425,7 +422,6 @@ public final class NightRecapPlugin extends JavaPlugin implements Listener {
         return out.toString().trim();
     }
 
-    /** La vida del juego va en medios corazones: 20 = 10 corazones. */
     private static String hearts(double damage) {
         return String.format(Locale.US, "%.1f", damage / 2.0);
     }
