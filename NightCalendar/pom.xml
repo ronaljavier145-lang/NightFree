@@ -17,7 +17,6 @@
     </repositories>
 
     <dependencies>
-        <!-- Opcional: solo se usa si el servidor tiene PlaceholderAPI -->
         <dependency>
             <groupId>me.clip</groupId>
             <artifactId>placeholderapi</artifactId>
