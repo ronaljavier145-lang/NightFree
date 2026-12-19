@@ -1,21 +1,16 @@
-# NightRecap - resumen de muerte.
-# Colores: & o &#RRGGBB
+# config
 
-# Solo cuenta el daño recibido en los últimos N segundos antes de morir.
 window-seconds: 15
 
-# Avisar al que ayudó si hizo al menos este porcentaje del daño (0 = desactivado).
 assist-percent: 25
 
-# Muertes que se guardan por jugador (las más viejas se borran).
 max-deaths: 500
 
-# Mundos donde no se hace nada.
 disabled-worlds: []
 
 menu-title: "&#8A5CF6&lResumen de muerte"
 
-# Resumen en el chat al morir.
+# chat
 summary:
   enabled: true
   lines: 3
