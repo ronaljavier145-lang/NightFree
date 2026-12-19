@@ -1,31 +1,22 @@
-# NightMerchant - un mercader que viene y se va.
-# Colores: & o &#RRGGBB. Un mensaje, sonido o partícula vacío ("") se desactiva.
-# Las ofertas se editan dentro del juego: /mercader ofertas
-# Después de cambiar algo: /mercader reload
+# config
 
-# ----- Cuándo aparece -----
+# horario
 schedule:
   enabled: true
-  # Cada cuántos minutos (0 = no usar).
   every-minutes: 45
-  # Horas fijas, formato 24 h. Ejemplo: ["13:00", "18:30", "21:00"]
   times: []
-  # Días. Vacío = todos. Ejemplo: ["viernes", "sabado", "domingo"]
   days: []
-  # Vacío = la hora de tu PC. Ejemplo: "America/Mexico_City"
   timezone: ""
 min-players: 1
 
-# ----- El mercader -----
+# mercader
 stays-minutes: 5
 leaving-warning-seconds: 60
 offers-per-visit: 5
 name: "&#B983FF&lMercader Nocturno &7({time})"
-# WANDERING_TRADER o VILLAGER
 entity: WANDERING_TRADER
 glow: true
 silent: true
-# Si comprar da experiencia.
 give-xp: false
 
 sounds:
@@ -38,7 +29,7 @@ particles:
   idle: WITCH
   leave: PORTAL
 
-# ----- Menú de ofertas (admin) -----
+# menu
 menus:
   list-title: "&#B983FF&lOfertas del mercader"
   offer-title: "&#B983FF&lEditar oferta"
@@ -98,7 +89,7 @@ menus:
     material: BARRIER
     name: "&#FF5A5F&lBorrar esta oferta"
 
-# Solo rellenan el menú la primera vez.
+# ofertas
 offers:
   apple: {price: "EMERALD:8", item: "GOLDEN_APPLE:4", uses: 6}
   pearls: {price: "GOLD_INGOT:12", item: "ENDER_PEARL:8", uses: 5}
