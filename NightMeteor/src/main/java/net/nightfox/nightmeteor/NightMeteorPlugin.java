@@ -75,7 +75,7 @@ public final class NightMeteorPlugin extends JavaPlugin implements Listener {
         clear();
     }
 
-    // ---------- Premios ----------
+    // premios
 
     private File lootFile() {
         return new File(getDataFolder(), "loot.yml");
@@ -116,7 +116,7 @@ public final class NightMeteorPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Evento ----------
+    // evento
 
     private void second() {
         if (state == State.IDLE && schedule.due()
@@ -356,7 +356,7 @@ public final class NightMeteorPlugin extends JavaPlugin implements Listener {
         state = State.IDLE;
     }
 
-    // ---------- Comandos ----------
+    // comandos
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
