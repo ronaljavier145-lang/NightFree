@@ -11,7 +11,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 
-/** Horario: cada X minutos y/o a horas fijas, en los días que se elijan. */
 final class Schedule {
 
     private static final List<String> SPANISH = List.of(
@@ -61,7 +60,6 @@ final class Schedule {
         }).filter(java.util.Objects::nonNull).toList();
     }
 
-    /** Se llama una vez por segundo mientras no hay evento. true = toca empezar. */
     boolean due() {
         LocalDateTime now = now();
         if (!plugin.getConfig().getBoolean("schedule.enabled", true)) {
@@ -82,7 +80,6 @@ final class Schedule {
         seconds = 0;
     }
 
-    /** Texto de cuánto falta, o null si no hay nada programado. */
     String next() {
         if (!plugin.getConfig().getBoolean("schedule.enabled", true)) {
             return null;

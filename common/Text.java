@@ -10,7 +10,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
 
-/** Mensajes con colores (& y &#RRGGBB) leídos de config.yml. */
 final class Text {
 
     private static final LegacyComponentSerializer COLORS = LegacyComponentSerializer.builder()
@@ -30,12 +29,10 @@ final class Text {
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
-    /** Quita los códigos de color de textos escritos por jugadores (nombres de items). */
     static String clean(String text) {
         return text.replace("&", "").replace("§", "");
     }
 
-    /** pairs: clave, valor, clave, valor... */
     static String fill(String text, Object... pairs) {
         for (int i = 0; i + 1 < pairs.length; i += 2) {
             text = text.replace("{" + pairs[i] + "}", String.valueOf(pairs[i + 1]));

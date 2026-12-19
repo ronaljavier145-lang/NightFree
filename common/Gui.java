@@ -8,7 +8,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Locale;
 
-/** Botones de los menús: material, nombre y descripción salen de config.yml. */
 final class Gui {
 
     private final JavaPlugin plugin;
