@@ -1,43 +1,27 @@
-# NightCalendar - recompensas diarias por mes, con menú de fondo propio.
-# Colores: & o &#RRGGBB. Un mensaje o sonido vacío ("") se desactiva.
-# Después de cambiar algo: /calendario reload
+# config
 
-# Zona horaria que decide cuándo cambia el día. "auto" = la del servidor.
-# Ejemplos: America/Mexico_City, America/Bogota, Europe/Madrid
+# zona horaria
 timezone: auto
 
-# Aviso en el chat al entrar si hay un premio sin reclamar.
+# aviso
 notify-on-join: true
-# true: abre el calendario solo al entrar (en vez del aviso).
 open-on-join: false
 join-delay-seconds: 4
-# true: avisa a todo el servidor cuando alguien reclama.
 broadcast-claim: false
 
-# ----- Resource pack (gratis, incluido) -----
-# Pone un fondo dibujado al menú, distinto cada mes (solo la parte del menú; tu inventario se ve normal). Sin él, el menú funciona igual con el fondo normal.
-# El mismo archivo está en la carpeta del plugin: NightCalendar-pack.zip
-# Para alojarlo tú: súbelo a una web con enlace directo y pon aquí la url y su sha1.
+# resource pack
 resource-pack:
   enabled: true
   url: "https://raw.githubusercontent.com/ronaljavier145-lang/NightFree/main/NightCalendar/pack/NightCalendar-pack.zip"
   sha1: "e15d7ae61b377f8e60e67fee94e4198e4a46be30"
-  # true: el jugador tiene que aceptar el pack para jugar.
   force: false
   prompt: "&6NightCalendar &7- fondo del calendario"
-  # El pack se manda solo cuando el jugador abre /calendario (no al entrar).
-  # true: si el jugador ya tiene otro pack puesto (de tu servidor), no se le manda este.
   skip-if-has-other: true
-  # Segundos que se espera a que descargue; si no llega, se abre el menú normal.
   wait-seconds: 15
 
 menu:
-  # auto = fondo propio solo si el jugador cargó el pack.
-  # always = siempre (si tu servidor ya usa este pack en otro lado). never = nunca.
   background: auto
-  # Título cuando no hay fondo propio.
   plain-title: "&8Calendario de recompensas"
-  # Cuántos meses hacia adelante se pueden mirar con la flecha.
   preview-months: 2
 
 sounds:
@@ -48,12 +32,10 @@ particles:
 
 month-names: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
 
-# Cómo se ve cada item del premio cuando el premio no escribe su propio "lore".
+# items
 item-line: "&8• &f{amount}x &7{item}"
 
-# ----- Botones del menú -----
-# {rewards} se cambia por la lista de lo que da el premio.
-# {day} {month} {year} {name} {claimed} {total} {today}
+# menu
 menus:
   day-ready:
     name: "&a&l¡Día {day}! &7· &f{name}"
@@ -117,7 +99,7 @@ menus:
     material: LIME_DYE
     name: "&2✔ Premio de {month} reclamado"
 
-# ----- Mensajes -----
+# mensajes
 messages:
   prefix: "&#ff9a3c&lCalendario &8» &7"
   claimed: "Reclamaste el día &f{day} &7de &f{month}&7: &f{name}&7."
@@ -147,14 +129,7 @@ messages:
   pack-sent: "&7Te volví a mandar el resource pack."
   pack-loading: "&7Descargando el fondo del calendario... se abre en un momento."
 
-# ----- Premios -----
-# Cada día: name, icon (material que se ve en el menú), items ("MATERIAL cantidad") y commands.
-# Más fácil: dentro del juego con /calendario editar (se guarda en rewards.yml y tiene prioridad sobre este archivo).
-# commands se ejecutan desde la consola. Puedes usar {player} {uuid} {day} {month} {year}
-# y los %placeholders% de PlaceholderAPI. Prefijos: [player] lo ejecuta el jugador,
-# [message] le manda un mensaje, [broadcast] se lo manda a todos.
-#   commands: ["eco give {player} 500", "lp user {player} permission set vip.kit true"]
-# Un día que no esté escrito usa "default-reward". "bonus" = premio por reclamar todos los días.
+# premios
 default-reward:
   name: "&eRecompensa del día {day}"
   icon: CHEST
@@ -164,10 +139,7 @@ default-bonus:
   icon: NETHER_STAR
   items: ["DIAMOND 16", "GOLDEN_APPLE 8"]
 
-# ----- Premio VIP -----
-# Un extra por día para quien tenga el permiso nightcalendar.vip (se entrega junto al premio normal).
-# Todos lo ven en el menú, así saben qué se pierden. Quítalo con vip-header: "" si no quieres mostrarlo.
-# Por día: /calendario editar y clic derecho en el día. Aquí solo el de por defecto:
+# vip
 vip-header: "&6★ Extra VIP:"
 vip-locked: "&8(necesitas VIP)"
 default-vip-reward:
@@ -175,10 +147,7 @@ default-vip-reward:
   icon: GOLD_INGOT
   items: ["GOLD_INGOT 4"]
 
-# ----- Racha -----
-# Días seguidos reclamados (cruza de un mes a otro). Al llegar justo a uno de estos números,
-# se entrega el premio de racha junto al del día. Si pierdes un día, la racha vuelve a 0.
-# Se editan en el juego: /calendario editar -> Premios de racha.
+# racha
 streak-milestones: [3, 7, 14, 30]
 streak-rewards:
   3: { name: "&aRacha de 3 días", icon: COOKED_BEEF, items: ["COOKED_BEEF 16"] }
