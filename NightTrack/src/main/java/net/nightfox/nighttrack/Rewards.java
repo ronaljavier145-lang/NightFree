@@ -11,10 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Premios por rango. Los items se guardan en rewards.yml y lo que cada jugador
- * tiene pendiente en players.yml. La clave es "weapon-5" o "tool-100".
- */
 final class Rewards {
 
     private final JavaPlugin plugin;
@@ -58,7 +54,6 @@ final class Rewards {
         return !items(key).isEmpty() || !plugin.getConfig().getStringList("reward-commands." + key).isEmpty();
     }
 
-    /** Apunta el premio como pendiente. false si ese rango no tiene premio o ya lo ganó. */
     boolean earn(UUID player, String key) {
         if (!plugin.getConfig().getBoolean("rewards.enabled") || !hasReward(key)) {
             return false;
@@ -78,12 +73,10 @@ final class Rewards {
         return true;
     }
 
-    /** Premios por abrir más items que quedaron guardados. */
     int pending(UUID player) {
         return players.getStringList(player + ".pending").size() + stash(player).size();
     }
 
-    /** Items ya reclamados que todavía no se han sacado del menú. */
     List<ItemStack> stash(UUID player) {
         List<ItemStack> out = new ArrayList<>();
         for (Object o : players.getList(player + ".stash", List.of())) {
@@ -99,7 +92,6 @@ final class Rewards {
         save(players, playersFile);
     }
 
-    /** Pasa los premios pendientes al menú y ejecuta sus comandos. Devuelve cuántos abrió. */
     int unpack(Player player) {
         List<String> pending = players.getStringList(player.getUniqueId() + ".pending");
         if (pending.isEmpty()) {

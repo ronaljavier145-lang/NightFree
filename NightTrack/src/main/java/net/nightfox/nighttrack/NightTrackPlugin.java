@@ -34,7 +34,6 @@ import java.util.TreeMap;
 
 public final class NightTrackPlugin extends JavaPlugin implements Listener {
 
-    /** Marca invisible para reconocer nuestras líneas y no tocar el resto de la descripción. */
     private static final String MARK = "nighttrack";
 
     private Text text;
@@ -92,9 +91,8 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         into.putIfAbsent(0, "&7-");
     }
 
-    // ---------- Qué items cuentan ----------
+    // qué items cuentan
 
-    /** Las listas usan el nombre del material: "_SWORD" = cualquiera que termine así. */
     private boolean matches(ItemStack stack, String path) {
         if (stack == null) {
             return false;
@@ -117,18 +115,15 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         return matches(stack, "tools");
     }
 
-    /** true: este item sube rompiendo bloques. Las hachas son arma y herramienta a la vez. */
     private boolean levelsByBlocks(ItemStack stack) {
         return isTool(stack) && (!isWeapon(stack) || "blocks".equalsIgnoreCase(getConfig().getString("both-level-by")));
     }
 
-    /** "_ORE" = termina así, "*" = cualquiera, lo demás es el nombre exacto. */
     private static boolean fits(String name, String pattern) {
         String p = pattern.toUpperCase(Locale.ROOT);
         return p.equals("*") || (p.startsWith("_") ? name.endsWith(p) : name.equals(p));
     }
 
-    /** Puntos que da un bloque con esa herramienta, según "mining" en config.yml. 0 = no cuenta. */
     private int points(ItemStack tool, String block) {
         ConfigurationSection mining = getConfig().getConfigurationSection("mining");
         if (mining == null) {
@@ -147,7 +142,6 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         if (blocks == null) {
             return 1;
         }
-        // Gana el nombre exacto; luego la terminación más larga; al final "*".
         String best = null;
         for (String key : blocks.getKeys(false)) {
             if (fits(block, key) && (best == null || key.equalsIgnoreCase(block)
@@ -170,7 +164,6 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Así los cambios del config.yml se ven al coger el item. */
     @EventHandler
     public void onHeld(PlayerItemHeldEvent event) {
         refresh(event.getPlayer().getInventory().getItem(event.getNewSlot()));
@@ -197,13 +190,12 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
                 || getConfig().getStringList("disabled-worlds").contains(player.getWorld().getName());
     }
 
-    // ---------- Contar ----------
+    // contar
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         ItemStack tool = player.getInventory().getItemInMainHand();
-        // Las plantas y antorchas se rompen de un toque: no cuentan.
         if (!getConfig().getBoolean("count-blocks") || disabled(player) || !isTool(tool) || !counts(tool)
                 || (player.getGameMode() == GameMode.CREATIVE && !getConfig().getBoolean("count-in-creative"))
                 || event.getBlock().getType().getHardness() <= 0) {
@@ -221,7 +213,6 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         render(meta, tool);
         tool.setItemMeta(meta);
         if (levelsByBlocks(tool)) {
-            // Un bloque que vale varios puntos puede saltarse el número exacto del rango.
             var reached = toolRanks.subMap(before, false, now, true);
             reached.forEach((amount, rank) ->
                     levelUp(player, "tool", rank, amount, amount.equals(reached.lastKey())));
@@ -238,7 +229,6 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         if (!isPlayer && !getConfig().getBoolean("count-mobs")) {
             return;
         }
-        // Si mató con un tridente lanzado, el arma ya no está en la mano.
         Trident trident = event.getDamageSource().getDirectEntity() instanceof Trident t ? t : null;
         ItemStack weapon = trident != null ? trident.getItemStack() : killer.getInventory().getItemInMainHand();
         if (!isWeapon(weapon) || !counts(weapon)) {
@@ -274,7 +264,7 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Subida de rango ----------
+    // subida de rango
 
     private void levelUp(Player player, String type, String rank, int amount, boolean show) {
         text.send(player, "rank-up", "rank", rank, "amount", amount, "players", amount);
@@ -288,7 +278,6 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Espiral de partículas y título que cambia. Solo lo ve quien sube. */
     private void animate(Player player, String rank) {
         Particle particle = fx.particle("animation.particle");
         List<String> frames = getConfig().getStringList("animation.title-frames");
@@ -327,7 +316,7 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Descripción del item ----------
+    // descripción del item
 
     private String bar(int filled, int length) {
         String symbol = getConfig().getString("progress-bar.symbol", "|");
@@ -362,7 +351,6 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         if (weapon && isTool(item) && !extra.isEmpty()) {
             template.add(Math.max(0, template.size() - 2), extra);
         }
-        // Ventana propia para un tipo de item (picos, palas...), si está puesta en config.yml.
         ConfigurationSection own = getConfig().getConfigurationSection("lore-by-item");
         if (own != null) {
             for (String key : own.getKeys(false)) {
@@ -392,7 +380,7 @@ public final class NightTrackPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
-    // ---------- Comandos ----------
+    // comandos
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
