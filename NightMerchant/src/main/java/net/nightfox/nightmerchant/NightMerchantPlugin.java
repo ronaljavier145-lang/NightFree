@@ -182,7 +182,7 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
         schedule.reset();
     }
 
-    // ---------- Ofertas iniciales (solo la primera vez) ----------
+    // ofertas iniciales (solo la primera vez)
 
     private List<MerchantRecipe> defaultRecipes() {
         List<MerchantRecipe> out = new ArrayList<>();
@@ -259,9 +259,8 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
         stack.setItemMeta(meta);
     }
 
-    // ---------- Eventos ----------
+    // eventos
 
-    /** Las zonas protegidas (WorldGuard) bloquean criaturas: se permite solo la nuestra. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onSpawn(CreatureSpawnEvent event) {
         EntityType type = event.getEntityType();
@@ -274,7 +273,6 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
         return trader != null && entity.equals(trader);
     }
 
-    /** Se abre la tienda aquí para que funcione también dentro de zonas protegidas. */
     @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.LOWEST)
     public void onInteract(PlayerInteractEntityEvent event) {
@@ -295,7 +293,7 @@ public final class NightMerchantPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ---------- Comandos ----------
+    // comandos
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {

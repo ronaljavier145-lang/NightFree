@@ -22,10 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Editor de ofertas en dos pantallas: la lista y, al hacer clic, una oferta con
- * tres casillas: PRECIO, SEGUNDO PRECIO (opcional) y LO QUE VENDE. Se guardan copias.
- */
 final class OfferEditor implements Listener {
 
     private static final int[] SLOTS = {20, 22, 24};
@@ -42,7 +38,6 @@ final class OfferEditor implements Listener {
 
     private static final class Holder implements InventoryHolder {
         private Inventory inventory;
-        /** null = lista de ofertas. */
         private Offer offer;
 
         @Override
@@ -78,7 +73,6 @@ final class OfferEditor implements Listener {
             return;
         }
         if (yaml.isConfigurationSection("slot")) {
-            // Formato de la versión 1.1.0: una columna por oferta.
             for (int c = 0; c < 9; c++) {
                 Offer offer = new Offer();
                 for (int row = 0; row < 3; row++) {
@@ -124,7 +118,6 @@ final class OfferEditor implements Listener {
         }
     }
 
-    /** Ofertas al azar para una visita. */
     List<MerchantRecipe> pick(int amount) {
         List<MerchantRecipe> out = new ArrayList<>();
         for (Offer offer : offers) {
@@ -158,7 +151,6 @@ final class OfferEditor implements Listener {
             ItemStack icon = gui.item("menus.offer", "number", i + 1, "price", describe(offer.items[0]),
                     "price2", describe(offer.items[1]), "item", describe(offer.items[2]), "uses", offer.uses);
             if (offer.items[2] != null) {
-                // Se muestra el item que vende, con nuestro nombre y descripción.
                 ItemStack shown = offer.items[2].clone();
                 var meta = shown.getItemMeta();
                 meta.displayName(icon.getItemMeta().displayName());
@@ -222,7 +214,6 @@ final class OfferEditor implements Listener {
             return;
         }
         if (slot >= size) {
-            // En su inventario puede coger items; shift rellena la primera casilla libre.
             if (event.isShiftClick()) {
                 event.setCancelled(true);
                 Offer offer = holder.offer;

@@ -7,7 +7,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Locale;
 
-/** Sonidos y partículas escritos en config.yml. Déjalos vacíos ("") para quitarlos. */
 final class Fx {
 
     private final JavaPlugin plugin;
@@ -16,7 +15,6 @@ final class Fx {
         this.plugin = plugin;
     }
 
-    /** Formato: "sonido volumen tono", por ejemplo "entity.player.levelup 1 0.8". */
     private String[] sound(String path) {
         String value = plugin.getConfig().getString(path);
         return value == null || value.isBlank() ? null : value.trim().split("\\s+");
@@ -44,7 +42,6 @@ final class Fx {
         }
     }
 
-    /** null si está vacío o la partícula necesita datos extra. */
     Particle particle(String path) {
         String value = plugin.getConfig().getString(path);
         if (value == null || value.isBlank()) {
@@ -56,7 +53,6 @@ final class Fx {
                 return particle;
             }
         } catch (IllegalArgumentException ignored) {
-            // se avisa abajo
         }
         plugin.getLogger().warning(path + ": partícula no válida: " + value);
         return null;
