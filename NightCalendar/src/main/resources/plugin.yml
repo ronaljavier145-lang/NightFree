@@ -1,0 +1,19 @@
+name: NightCalendar
+version: '${project.version}'
+main: net.nightfox.nightcalendar.NightCalendarPlugin
+api-version: '1.21'
+authors: [NightFox]
+softdepend: [PlaceholderAPI]
+description: Calendario de recompensas diarias por mes, con menu de fondo propio.
+
+commands:
+  calendario:
+    description: Abre el calendario de recompensas
+    aliases: [calendar, recompensas, diario]
+    usage: /calendario [reclamar | top | editar | reload | reset <jugador> | pack]
+
+permissions:
+  nightcalendar.use:
+    default: true
+  nightcalendar.admin:
+    default: op

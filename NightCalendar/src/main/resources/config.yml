@@ -1,0 +1,255 @@
+# NightCalendar - recompensas diarias por mes, con menú de fondo propio.
+# Colores: & o &#RRGGBB. Un mensaje o sonido vacío ("") se desactiva.
+# Después de cambiar algo: /calendario reload
+
+# Zona horaria que decide cuándo cambia el día. "auto" = la del servidor.
+# Ejemplos: America/Mexico_City, America/Bogota, Europe/Madrid
+timezone: auto
+
+# Aviso en el chat al entrar si hay un premio sin reclamar.
+notify-on-join: true
+# true: abre el calendario solo al entrar (en vez del aviso).
+open-on-join: false
+join-delay-seconds: 4
+# true: avisa a todo el servidor cuando alguien reclama.
+broadcast-claim: false
+
+# ----- Resource pack (gratis, incluido) -----
+# Pone un fondo dibujado al menú, distinto cada mes (solo la parte del menú; tu inventario se ve normal). Sin él, el menú funciona igual con el fondo normal.
+# El mismo archivo está en la carpeta del plugin: NightCalendar-pack.zip
+# Para alojarlo tú: súbelo a una web con enlace directo y pon aquí la url y su sha1.
+resource-pack:
+  enabled: true
+  url: "https://raw.githubusercontent.com/ronaljavier145-lang/NightFree/main/NightCalendar/pack/NightCalendar-pack.zip"
+  sha1: "e15d7ae61b377f8e60e67fee94e4198e4a46be30"
+  # true: el jugador tiene que aceptar el pack para jugar.
+  force: false
+  prompt: "&6NightCalendar &7- fondo del calendario"
+  # El pack se manda solo cuando el jugador abre /calendario (no al entrar).
+  # true: si el jugador ya tiene otro pack puesto (de tu servidor), no se le manda este.
+  skip-if-has-other: true
+  # Segundos que se espera a que descargue; si no llega, se abre el menú normal.
+  wait-seconds: 15
+
+menu:
+  # auto = fondo propio solo si el jugador cargó el pack.
+  # always = siempre (si tu servidor ya usa este pack en otro lado). never = nunca.
+  background: auto
+  # Título cuando no hay fondo propio.
+  plain-title: "&8Calendario de recompensas"
+  # Cuántos meses hacia adelante se pueden mirar con la flecha.
+  preview-months: 2
+
+sounds:
+  claim: "entity.player.levelup 1 1.2"
+  bonus: "ui.toast.challenge_complete 1 1"
+particles:
+  claim: "HAPPY_VILLAGER"
+
+month-names: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+
+# Cómo se ve cada item del premio cuando el premio no escribe su propio "lore".
+item-line: "&8• &f{amount}x &7{item}"
+
+# ----- Botones del menú -----
+# {rewards} se cambia por la lista de lo que da el premio.
+# {day} {month} {year} {name} {claimed} {total} {today}
+menus:
+  day-ready:
+    name: "&a&l¡Día {day}! &7· &f{name}"
+    lore:
+      - "&7Hoy puedes reclamar:"
+      - "{rewards}"
+      - ""
+      - "&e▶ Clic para reclamar"
+  day-claimed:
+    material: LIME_DYE
+    name: "&2✔ Día {day} reclamado"
+    lore:
+      - "&7¡Este premio ya es tuyo!"
+  day-missed:
+    material: BARRIER
+    name: "&c✖ Día {day} perdido"
+    lore:
+      - "&7No entraste a tiempo."
+  day-future:
+    name: "&7Día {day} &8· &f{name}"
+    lore:
+      - "&7Premio de ese día:"
+      - "{rewards}"
+      - ""
+      - "&8🔒 Todavía no se abre"
+  info:
+    material: CLOCK
+    name: "&6&l{month} {year}"
+    lore:
+      - "&7Hoy: &fdía {today}"
+      - "&7Reclamados: &a{claimed}&7/&f{total}"
+      - "&7Racha: &6{streak} &7día(s) seguidos"
+      - ""
+      - "&7Entra cada día y reclama"
+      - "&7tu premio. El día que no"
+      - "&7entres, se pierde."
+  previous:
+    material: ARROW
+    name: "&e« Mes anterior"
+  next:
+    material: ARROW
+    name: "&eMes siguiente »"
+    lore:
+      - "&7Solo para mirar los premios."
+  bonus-ready:
+    name: "&6&l¡Premio de {month} completo!"
+    lore:
+      - "&7¡Reclamaste todos los días!"
+      - "{rewards}"
+      - ""
+      - "&e▶ Clic para reclamar"
+  bonus-locked:
+    name: "&6Premio de {month} completo"
+    lore:
+      - "&7Reclama los {total} días del mes"
+      - "&7sin perder ninguno y recibes:"
+      - "{rewards}"
+      - ""
+      - "&7Llevas &f{claimed}&7/&f{total}"
+  bonus-claimed:
+    material: LIME_DYE
+    name: "&2✔ Premio de {month} reclamado"
+
+# ----- Mensajes -----
+messages:
+  prefix: "&#ff9a3c&lCalendario &8» &7"
+  claimed: "Reclamaste el día &f{day} &7de &f{month}&7: &f{name}&7."
+  already-claimed: "&cYa reclamaste el día {day}."
+  missed: "&cEl día {day} ya pasó, ese premio se perdió."
+  not-yet: "&cEl día {day} todavía no se abre. Faltan &f{left} &cdía(s)."
+  preview-only: "&cEse mes solo se puede mirar, todavía no se reclama."
+  inventory-full: "&cTu inventario está lleno. Libera espacio y vuelve a hacer clic."
+  join-ready: "&aTienes un premio diario sin reclamar. &e&l[Clic aquí para reclamar]"
+  join-hover: "&7Reclama tu premio de hoy"
+  top-title-streak: "&6&lTop de constancia &7(racha más larga)"
+  top-title-days: "&6&lTop de constancia &7(días reclamados en total)"
+  top-line: "&e{pos}. &f{player} &8- &6{value}"
+  top-empty: "&7Todavía nadie ha reclamado."
+  title-claimed: "&6&l¡Día {day}!"
+  subtitle-claimed: "&f{name}"
+  broadcast: "&f{player} &7reclamó su premio del día &f{day}&7. &8(/calendario)"
+  bonus-claimed: "&6¡Completaste {month}! &7Recibiste: &f{name}&7."
+  streak: "&6¡Racha de {streak} días seguidos! &7Extra: &f{name}&7."
+  bonus-already: "&cYa reclamaste el premio de este mes."
+  bonus-locked: "&cTe faltan días: llevas &f{claimed}&c de &f{total}&c."
+  only-players: "&cSolo los jugadores pueden usar esto."
+  no-permission: "&cNo tienes permiso."
+  reloaded: "&aConfiguración recargada."
+  reset-done: "&aSe borró el calendario de &f{player}&a."
+  player-not-found: "&cNo conozco al jugador &f{player}&c."
+  pack-sent: "&7Te volví a mandar el resource pack."
+  pack-loading: "&7Descargando el fondo del calendario... se abre en un momento."
+
+# ----- Premios -----
+# Cada día: name, icon (material que se ve en el menú), items ("MATERIAL cantidad") y commands.
+# Más fácil: dentro del juego con /calendario editar (se guarda en rewards.yml y tiene prioridad sobre este archivo).
+# commands se ejecutan desde la consola. Puedes usar {player} {uuid} {day} {month} {year}
+# y los %placeholders% de PlaceholderAPI. Prefijos: [player] lo ejecuta el jugador,
+# [message] le manda un mensaje, [broadcast] se lo manda a todos.
+#   commands: ["eco give {player} 500", "lp user {player} permission set vip.kit true"]
+# Un día que no esté escrito usa "default-reward". "bonus" = premio por reclamar todos los días.
+default-reward:
+  name: "&eRecompensa del día {day}"
+  icon: CHEST
+  items: ["COOKED_BEEF 8", "IRON_INGOT 4"]
+default-bonus:
+  name: "&6Cofre del mes"
+  icon: NETHER_STAR
+  items: ["DIAMOND 16", "GOLDEN_APPLE 8"]
+
+# ----- Premio VIP -----
+# Un extra por día para quien tenga el permiso nightcalendar.vip (se entrega junto al premio normal).
+# Todos lo ven en el menú, así saben qué se pierden. Quítalo con vip-header: "" si no quieres mostrarlo.
+# Por día: /calendario editar y clic derecho en el día. Aquí solo el de por defecto:
+vip-header: "&6★ Extra VIP:"
+vip-locked: "&8(necesitas VIP)"
+default-vip-reward:
+  name: "&6★ Extra VIP"
+  icon: GOLD_INGOT
+  items: ["GOLD_INGOT 4"]
+
+# ----- Racha -----
+# Días seguidos reclamados (cruza de un mes a otro). Al llegar justo a uno de estos números,
+# se entrega el premio de racha junto al del día. Si pierdes un día, la racha vuelve a 0.
+# Se editan en el juego: /calendario editar -> Premios de racha.
+streak-milestones: [3, 7, 14, 30]
+streak-rewards:
+  3: { name: "&aRacha de 3 días", icon: COOKED_BEEF, items: ["COOKED_BEEF 16"] }
+  7: { name: "&bRacha de 7 días", icon: DIAMOND, items: ["DIAMOND 4"] }
+  14: { name: "&dRacha de 14 días", icon: GOLDEN_APPLE, items: ["GOLDEN_APPLE 8"] }
+  30: { name: "&6Racha de 30 días", icon: NETHER_STAR, items: ["NETHERITE_INGOT 1", "DIAMOND 16"] }
+
+rewards:
+  DECEMBER:
+    1: { name: "&fPan recién hecho", icon: BREAD, items: ["BREAD 16"] }
+    2: { name: "&fHierro", icon: IRON_INGOT, items: ["IRON_INGOT 8"] }
+    3: { name: "&fCarne asada", icon: COOKED_BEEF, items: ["COOKED_BEEF 16"] }
+    4: { name: "&aExperiencia", icon: EXPERIENCE_BOTTLE, items: ["EXPERIENCE_BOTTLE 16"] }
+    5: { name: "&eOro", icon: GOLD_INGOT, items: ["GOLD_INGOT 8"] }
+    6: { name: "&fBolas de nieve", icon: SNOWBALL, items: ["SNOWBALL 16", "COOKIE 12"] }
+    7: { name: "&bDiamantes", icon: DIAMOND, items: ["DIAMOND 2"] }
+    8: { name: "&fFlechas", icon: ARROW, items: ["ARROW 32"] }
+    9: { name: "&8Carbón", icon: COAL, items: ["COAL 32"] }
+    10: { name: "&aEsmeraldas", icon: EMERALD, items: ["EMERALD 5"] }
+    11: { name: "&6Zanahorias doradas", icon: GOLDEN_CARROT, items: ["GOLDEN_CARROT 12"] }
+    12: { name: "&5Obsidiana", icon: OBSIDIAN, items: ["OBSIDIAN 8"] }
+    13: { name: "&3Perlas de ender", icon: ENDER_PEARL, items: ["ENDER_PEARL 3"] }
+    14: { name: "&bDiamantes", icon: DIAMOND, items: ["DIAMOND 4"] }
+    15: { name: "&6Galletas navideñas", icon: COOKIE, items: ["COOKIE 24"] }
+    16: { name: "&9Lapislázuli", icon: LAPIS_LAZULI, items: ["LAPIS_LAZULI 24"] }
+    17: { name: "&6Manzanas doradas", icon: GOLDEN_APPLE, items: ["GOLDEN_APPLE 2"] }
+    18: { name: "&aExperiencia", icon: EXPERIENCE_BOTTLE, items: ["EXPERIENCE_BOTTLE 32"] }
+    19: { name: "&fBloques de hierro", icon: IRON_BLOCK, items: ["IRON_BLOCK 2"] }
+    20: { name: "&aEsmeraldas", icon: EMERALD, items: ["EMERALD 10"] }
+    21: { name: "&bDiamantes", icon: DIAMOND, items: ["DIAMOND 5"] }
+    22: { name: "&dPastel", icon: CAKE, items: ["CAKE 1", "SUGAR 8"] }
+    23: { name: "&cFuegos artificiales", icon: FIREWORK_ROCKET, items: ["FIREWORK_ROCKET 16"] }
+    24: { name: "&6&lNochebuena", icon: ENCHANTED_GOLDEN_APPLE, items: ["ENCHANTED_GOLDEN_APPLE 1", "DIAMOND 3"] }
+    25: { name: "&c&lNavidad", icon: DIAMOND_BLOCK, items: ["DIAMOND_BLOCK 2", "EMERALD 10"] }
+    26: { name: "&8Restos de netherita", icon: NETHERITE_SCRAP, items: ["NETHERITE_SCRAP 2"] }
+    27: { name: "&eTótem", icon: TOTEM_OF_UNDYING, items: ["TOTEM_OF_UNDYING 1"] }
+    28: { name: "&aBloques de esmeralda", icon: EMERALD_BLOCK, items: ["EMERALD_BLOCK 2"] }
+    29: { name: "&6Manzanas doradas", icon: GOLDEN_APPLE, items: ["GOLDEN_APPLE 5"] }
+    30: { name: "&8Netherita", icon: NETHERITE_INGOT, items: ["NETHERITE_INGOT 1"] }
+    31: { name: "&d&lNochevieja", icon: FIREWORK_ROCKET, items: ["FIREWORK_ROCKET 64", "DIAMOND 8"] }
+    bonus: { name: "&6&lCofre de diciembre", icon: NETHER_STAR, items: ["NETHERITE_INGOT 4", "NETHER_STAR 1", "ENCHANTED_GOLDEN_APPLE 4"] }
+  JANUARY:
+    1: { name: "&d&lAño nuevo", icon: FIREWORK_ROCKET, items: ["FIREWORK_ROCKET 32", "DIAMOND 5"] }
+    2: { name: "&fPan", icon: BREAD, items: ["BREAD 16"] }
+    3: { name: "&fHierro", icon: IRON_INGOT, items: ["IRON_INGOT 10"] }
+    4: { name: "&aExperiencia", icon: EXPERIENCE_BOTTLE, items: ["EXPERIENCE_BOTTLE 20"] }
+    5: { name: "&eOro", icon: GOLD_INGOT, items: ["GOLD_INGOT 10"] }
+    6: { name: "&6Día de Reyes", icon: GOLDEN_APPLE, items: ["GOLDEN_APPLE 3", "EMERALD 8"] }
+    7: { name: "&bDiamantes", icon: DIAMOND, items: ["DIAMOND 2"] }
+    8: { name: "&fFlechas", icon: ARROW, items: ["ARROW 48"] }
+    9: { name: "&8Carbón", icon: COAL, items: ["COAL 48"] }
+    10: { name: "&aEsmeraldas", icon: EMERALD, items: ["EMERALD 6"] }
+    11: { name: "&6Carne asada", icon: COOKED_BEEF, items: ["COOKED_BEEF 24"] }
+    12: { name: "&5Obsidiana", icon: OBSIDIAN, items: ["OBSIDIAN 10"] }
+    13: { name: "&3Perlas de ender", icon: ENDER_PEARL, items: ["ENDER_PEARL 4"] }
+    14: { name: "&bDiamantes", icon: DIAMOND, items: ["DIAMOND 4"] }
+    15: { name: "&6Zanahorias doradas", icon: GOLDEN_CARROT, items: ["GOLDEN_CARROT 16"] }
+    16: { name: "&9Lapislázuli", icon: LAPIS_LAZULI, items: ["LAPIS_LAZULI 32"] }
+    17: { name: "&6Manzanas doradas", icon: GOLDEN_APPLE, items: ["GOLDEN_APPLE 2"] }
+    18: { name: "&aExperiencia", icon: EXPERIENCE_BOTTLE, items: ["EXPERIENCE_BOTTLE 32"] }
+    19: { name: "&fBloques de hierro", icon: IRON_BLOCK, items: ["IRON_BLOCK 3"] }
+    20: { name: "&aEsmeraldas", icon: EMERALD, items: ["EMERALD 12"] }
+    21: { name: "&bDiamantes", icon: DIAMOND, items: ["DIAMOND 5"] }
+    22: { name: "&dPastel", icon: CAKE, items: ["CAKE 1", "SUGAR 8"] }
+    23: { name: "&cFuegos artificiales", icon: FIREWORK_ROCKET, items: ["FIREWORK_ROCKET 24"] }
+    24: { name: "&3Perlas de ender", icon: ENDER_PEARL, items: ["ENDER_PEARL 6"] }
+    25: { name: "&bBloques de diamante", icon: DIAMOND_BLOCK, items: ["DIAMOND_BLOCK 1"] }
+    26: { name: "&8Restos de netherita", icon: NETHERITE_SCRAP, items: ["NETHERITE_SCRAP 2"] }
+    27: { name: "&eTótem", icon: TOTEM_OF_UNDYING, items: ["TOTEM_OF_UNDYING 1"] }
+    28: { name: "&aBloques de esmeralda", icon: EMERALD_BLOCK, items: ["EMERALD_BLOCK 2"] }
+    29: { name: "&6Manzanas doradas", icon: GOLDEN_APPLE, items: ["GOLDEN_APPLE 5"] }
+    30: { name: "&6Manzana encantada", icon: ENCHANTED_GOLDEN_APPLE, items: ["ENCHANTED_GOLDEN_APPLE 1"] }
+    31: { name: "&8&lNetherita", icon: NETHERITE_INGOT, items: ["NETHERITE_INGOT 2", "DIAMOND 8"] }
+    bonus: { name: "&6&lCofre de enero", icon: NETHER_STAR, items: ["NETHERITE_INGOT 4", "NETHER_STAR 1", "ENCHANTED_GOLDEN_APPLE 4"] }
