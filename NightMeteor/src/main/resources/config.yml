@@ -1,28 +1,22 @@
-# NightMeteor - cae un meteorito y entre todos pican el núcleo.
-# Colores: & o &#RRGGBB. Un mensaje, sonido o partícula vacío ("") se desactiva.
-# Después de cambiar algo: /meteor reload
+# config
 
-# ----- Cuándo cae -----
+# horario
 schedule:
   enabled: true
-  # Cada cuántos minutos (0 = no usar).
   every-minutes: 30
-  # Horas fijas, formato 24 h. Ejemplo: ["13:00", "18:30", "21:00"]
   times: []
-  # Días. Vacío = todos. Ejemplo: ["viernes", "sabado", "domingo"]
   days: []
-  # Vacío = la hora de tu PC. Ejemplo: "America/Mexico_City"
   timezone: ""
 min-players: 2
 
-# Zona donde cae. world vacío = spawn del primer mundo.
+# zona
 area:
   world: ""
   x: 0
   z: 0
   radius: 150
 
-# ----- El meteorito -----
+# meteorito
 warning-seconds: 20
 lifetime-seconds: 240
 core-health: 60
@@ -35,25 +29,20 @@ glow-color: "FF8C00"
 fall:
   block: MAGMA_BLOCK
   height: 50
-  # Bloques por tick.
   speed: 1.25
 
 bossbar:
   enabled: true
-  # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
   color: RED
-  # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
   style: NOTCHED_10
   radius: 40
 
-# ----- Premios -----
-# Los items se eligen dentro del juego: /meteor loot
+# premios
 loot-picks: 3
 top-bonus-rolls: 1
-# Comandos de consola para quien más golpeó. {player}
 top-commands: []
 
-# "sonido volumen tono"
+# sonidos
 sounds:
   incoming: "entity.ender_dragon.growl 0.5 0.6"
   impact: "entity.generic.explode 4 0.6"
