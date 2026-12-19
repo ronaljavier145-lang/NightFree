@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Menú para elegir premios. Guarda COPIAS: el admin no pierde sus items. */
 final class ItemMenu implements Listener {
 
     private static final int SIZE = 45;
@@ -64,7 +63,6 @@ final class ItemMenu implements Listener {
             return;
         }
         if (slot >= 54) {
-            // En su inventario puede coger items; shift añade una copia al menú.
             if (event.isShiftClick()) {
                 event.setCancelled(true);
                 for (int i = 0; current != null && !current.getType().isAir() && i < SIZE; i++) {

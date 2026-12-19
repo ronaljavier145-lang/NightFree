@@ -17,10 +17,6 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-/**
- * Menú de premios guardados: se sacan de uno en uno o todos. Lo que no cabe se queda
- * guardado; nunca se tira al suelo.
- */
 final class ClaimMenu implements Listener {
 
     private static final int PAGE = 45;
@@ -81,7 +77,6 @@ final class ClaimMenu implements Listener {
         }
     }
 
-    /** Mete en el inventario lo que quepa y devuelve lo que sobra (o null). */
     private static ItemStack give(Player player, ItemStack stack) {
         return player.getInventory().addItem(stack.clone()).values().stream().findFirst().orElse(null);
     }
@@ -108,7 +103,6 @@ final class ClaimMenu implements Listener {
                 }
             }
         }
-        // Se guarda al momento para que no se puedan duplicar items.
         save.accept(player.getUniqueId(), left);
         if (taken > 0) {
             text.send(player, "claimed", "amount", taken);
@@ -124,7 +118,6 @@ final class ClaimMenu implements Listener {
         if (!(event.getView().getTopInventory().getHolder() instanceof Holder holder)) {
             return;
         }
-        // Aquí no se puede meter ni mover nada a mano.
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;

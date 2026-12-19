@@ -79,8 +79,6 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // Datos: streak.<cazador>.<presa> = bajas seguidas; revenge.<jugador> = venganzas; names.<uuid> = nombre
-
     private int streak(UUID hunter, UUID prey) {
         return data.getInt("streak." + hunter + "." + prey, 0);
     }
@@ -163,7 +161,7 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         reward(killer, victim);
     }
 
-    // ---------- Premio por vengarse ----------
+    // premio por vengarse
 
     private List<ItemStack> rewardItems() {
         List<ItemStack> out = new ArrayList<>();
@@ -188,7 +186,6 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         if (!getConfig().getBoolean("revenge-reward.enabled") || rewardItems().isEmpty()) {
             return;
         }
-        // Anti-trampa: dos amigos no pueden repetirlo sin parar.
         String cooldown = "rewarded." + killer.getUniqueId() + "." + victim.getUniqueId();
         long now = System.currentTimeMillis();
         if (now - data.getLong(cooldown, 0L) < getConfig().getLong("revenge-reward.cooldown-minutes") * 60_000L) {
@@ -201,13 +198,11 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         if (getConfig().getBoolean("revenge-reward.claim")) {
             text.send(killer, "reward-ready", "victim", victim.getName());
         } else {
-            // Un tick después, para que el jugador muerto ya haya soltado sus cosas.
             Bukkit.getScheduler().runTask(this, () -> deliver(killer));
         }
         save();
     }
 
-    /** Items ganados que todavía no se han sacado. */
     private List<ItemStack> stash(UUID player) {
         List<ItemStack> out = new ArrayList<>();
         for (Object o : data.getList("stash." + player, List.of())) {
@@ -224,7 +219,6 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         save();
     }
 
-    /** Pasa los premios pendientes a la lista de items. */
     private void unpack(UUID player) {
         int pending = data.getInt("pending." + player, 0);
         if (pending <= 0 || rewardItems().isEmpty()) {
@@ -247,7 +241,6 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Sin /nemesis claim: entrega lo que quepa y guarda el resto. */
     private void deliver(Player player) {
         unpack(player.getUniqueId());
         List<ItemStack> left = new ArrayList<>();
@@ -258,9 +251,8 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
             text.send(player, "inventory-full");
         }
     }
-    // ---------- Chat entre némesis ----------
+    // chat entre némesis
 
-    /** Frase al azar que "dice" el ganador al perdedor. */
     private void phrase(String path, Player killer, Player victim) {
         List<String> phrases = getConfig().getStringList(path);
         if (!getConfig().getBoolean("chat.phrases-enabled") || phrases.isEmpty()) {
@@ -330,7 +322,7 @@ public final class NightNemesisPlugin extends JavaPlugin implements Listener {
         return x != null && y != null && x.getAddress().equals(y.getAddress());
     }
 
-    // ---------- Comandos ----------
+    // comandos
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
